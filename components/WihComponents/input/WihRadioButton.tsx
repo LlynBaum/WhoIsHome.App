@@ -1,10 +1,11 @@
-import {StyleSheet, TouchableOpacity} from "react-native";
+import {Pressable, StyleSheet, View} from "react-native";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import WihView from "@/components/WihComponents/view/WihView";
 import {WihText} from "@/components/WihComponents/display/WihText";
 import {useTranslation} from "react-i18next";
 import React from "react";
 import {useWihValidationField, Validator} from "@/hooks/useWihValidation";
+import {WihMaterialIcon} from "@/components/WihComponents/icon/WihIcon";
 
 export type WihOption<T> = {
     value?: T;
@@ -24,71 +25,112 @@ export interface WihSingleChoiceProps<T> {
 }
 
 export function WihRadioButton<T>({
-                                       value,
-                                       name,
-                                       options,
-                                       direction,
-                                       onChange,
-                                       validate,
-                                       validationErrorMessage,
-                                       validator,
-                                       allowDeselect = true,
-                                   }: WihSingleChoiceProps<T>) {
+    value,
+    name,
+    options,
+    direction = "row",
+    onChange,
+    validate,
+    validationErrorMessage,
+    validator,
+    allowDeselect = false,
+}: WihSingleChoiceProps<T>) {
     const theme = useWihTheme();
     const {t} = useTranslation();
 
     useWihValidationField({ validator, name, value, validate });
 
     const handlePress = (optionValue: T | undefined) => {
-        const invalid = validate ? !validate(value) : false;
+        const nextValue = (value === optionValue && allowDeselect) ? undefined : optionValue;
+        const invalid = validate ? !validate(nextValue) : false;
         validator?.handleValidationChange(name, invalid);
-
-        if (value === optionValue && allowDeselect) {
-            onChange(undefined);
-        } else {
-            onChange(optionValue);
-        }
+        onChange(nextValue);
     };
 
+    const hasError = !!(validator?.hasValidationError(name) && validationErrorMessage);
+
     return (
-        <WihView style={[styles.container, {flexDirection: direction}]}>
-            {options.map((option, index) => (
-                <TouchableOpacity
-                    key={index}
-                    onPress={() => handlePress(option.value)}
-                    style={[
-                        styles.option,
-                        value === option.value && {
-                            backgroundColor: theme.primary,
-                        },
-                    ]}
-                >
-                    <WihText
-                        style={{
-                            color: value === option.value ? theme.textInverse : theme.text,
-                        }}
-                    >
-                        {t(option.displayTextLabel)}
+        <WihView transparent>
+            <WihView
+                transparent
+                style={[
+                    styles.container,
+                    {
+                        flexDirection: direction,
+                        backgroundColor: theme.surfaceSecondary,
+                        borderColor: theme.borderSubtle,
+                    }
+                ]}
+            >
+                {options.map((option, index) => {
+                    const isSelected = value === option.value;
+                    return (
+                        <Pressable
+                            key={index}
+                            onPress={() => handlePress(option.value)}
+                            style={({pressed}) => [
+                                styles.option,
+                                direction === "row" && {flex: 1},
+                                isSelected && {
+                                    backgroundColor: theme.primary,
+                                },
+                                pressed && !isSelected && {
+                                    opacity: 0.75,
+                                }
+                            ]}
+                        >
+                            <WihText
+                                style={[
+                                    styles.optionText,
+                                    {
+                                        color: isSelected ? theme.textInverse : theme.textSecondary,
+                                        fontWeight: isSelected ? "700" : "500",
+                                    }
+                                ]}
+                            >
+                                {t(option.displayTextLabel)}
+                            </WihText>
+                        </Pressable>
+                    );
+                })}
+            </WihView>
+            {hasError && (
+                <View style={styles.errorRow}>
+                    <WihMaterialIcon name="error-outline" size={15} color={theme.error} />
+                    <WihText style={[styles.errorText, {color: theme.error}]}>
+                        {t(validationErrorMessage!)}
                     </WihText>
-                </TouchableOpacity>
-            ))}
-            {
-                validator?.hasValidationError(name) && validationErrorMessage
-                && <WihText style={{color: theme.error}}>{t(validationErrorMessage)}</WihText>
-            }
+                </View>
+            )}
         </WihView>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        gap: 10
+        padding: 4,
+        borderRadius: 12,
+        borderWidth: 1,
+        gap: 6,
     },
     option: {
-        padding: 10,
-        borderRadius: 5,
-        borderWidth: 1,
-        borderColor: "gray",
+        paddingVertical: 10,
+        paddingHorizontal: 14,
+        borderRadius: 9,
         alignItems: "center",
+        justifyContent: "center",
+    },
+    optionText: {
+        fontSize: 14,
+    },
+    errorRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 5,
+        marginTop: 6,
+    },
+    errorText: {
+        fontSize: 13,
+        lineHeight: 18,
     },
 });

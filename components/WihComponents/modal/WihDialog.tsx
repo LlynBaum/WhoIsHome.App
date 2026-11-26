@@ -5,6 +5,7 @@ import { WihButton } from "@/components/WihComponents/input/WihButton";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import {useTranslation} from "react-i18next";
 import Labels from "@/constants/locales/Labels";
+import {WihMaterialIcon} from "@/components/WihComponents/icon/WihIcon";
 
 interface WihDialogProps {
     visible: boolean;
@@ -21,17 +22,40 @@ export default function WihDialog({ visible, title, message, onConfirm, onCancel
     if (!visible) return null;
 
     return (
-        <Modal transparent animationType="fade" visible={visible}>
-            <View style={styles.overlay}>
-                <WihView style={[styles.dialog, { backgroundColor: theme.background }]}>
+        <Modal transparent animationType="fade" visible={visible} onRequestClose={onCancel}>
+            <View style={[styles.overlay, {backgroundColor: theme.overlay}]}>
+                <WihView
+                    style={[
+                        styles.dialog,
+                        {
+                            backgroundColor: theme.cardBackground,
+                            borderColor: theme.cardBorder,
+                        }
+                    ]}
+                >
+                    <WihView style={[styles.iconBadge, {backgroundColor: theme.errorBackground}]}>
+                        <WihMaterialIcon name="delete-outline" size={28} color={theme.error} />
+                    </WihView>
                     {title && <WihText style={styles.title}>{title}</WihText>}
-                    {message && <WihText style={styles.message}>{message}</WihText>}
-                    <WihView flex="row">
-                        <WihButton onPress={onCancel} style={[styles.cancelButton, {backgroundColor: theme.buttonBackground}]}>
+                    {message && (
+                        <WihText style={[styles.message, {color: theme.textSecondary}]}>
+                            {message}
+                        </WihText>
+                    )}
+                    <WihView transparent flex="row" style={styles.actionsRow}>
+                        <WihButton
+                            variant="secondary"
+                            onPress={onCancel}
+                            style={styles.button}
+                        >
                             {t(Labels.actions.cancel)}
                         </WihButton>
-                        <WihButton onPress={onConfirm} style={styles.confirmButton}>
-                            {t(Labels.actions.confirm)}
+                        <WihButton
+                            variant="danger"
+                            onPress={onConfirm}
+                            style={styles.button}
+                        >
+                            {t(Labels.actions.delete)}
                         </WihButton>
                     </WihView>
                 </WihView>
@@ -43,30 +67,43 @@ export default function WihDialog({ visible, title, message, onConfirm, onCancel
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
         justifyContent: "center",
         alignItems: "center",
+        padding: 24,
     },
     dialog: {
-        width: "80%",
-        padding: 20,
-        borderRadius: 10,
+        width: "100%",
+        maxWidth: 380,
+        padding: 24,
+        borderRadius: 20,
+        borderWidth: 1,
         alignItems: "center",
     },
+    iconBadge: {
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 16,
+    },
     title: {
-        fontSize: 18,
-        fontWeight: "bold",
-        marginBottom: 10,
+        fontSize: 20,
+        fontWeight: "700",
+        marginBottom: 8,
+        textAlign: "center",
     },
     message: {
-        fontSize: 16,
-        marginBottom: 20,
+        fontSize: 15,
+        marginBottom: 24,
+        textAlign: "center",
+        lineHeight: 22,
     },
-    cancelButton: {
-        flex: 1,
-        marginRight: 10,
+    actionsRow: {
+        width: "100%",
+        gap: 12,
     },
-    confirmButton: {
+    button: {
         flex: 1,
     },
 });

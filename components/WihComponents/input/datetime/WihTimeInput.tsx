@@ -1,16 +1,19 @@
 import React, {useState} from "react";
 import DateTimePicker, {DateTimePickerEvent} from "@react-native-community/datetimepicker";
-import {StyleSheet, TouchableOpacity} from "react-native";
+import {Pressable, StyleSheet, View} from "react-native";
 import {WihText} from "@/components/WihComponents/display/WihText";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import {useTranslation} from "react-i18next";
 import Labels from "@/constants/locales/Labels";
 import WihView from "@/components/WihComponents/view/WihView";
 import {useWihValidationField, Validator} from "@/hooks/useWihValidation";
+import {WihMaterialIcon} from "@/components/WihComponents/icon/WihIcon";
 
 export interface WihTimeInputProps {
     value?: Date | null;
     name: string;
+    label?: string;
+    clearable?: boolean;
     onChange: (date: Date | undefined) => void;
     disabled?: boolean;
     validate?: (value?: Date | null) => boolean;
@@ -18,20 +21,30 @@ export interface WihTimeInputProps {
     validator?: Validator;
 }
 
-export const WihTimeInput = ({value, name, onChange, validate, validationErrorMessage, validator, disabled = false}: WihTimeInputProps) => {
+export const WihTimeInput = ({
+    value,
+    name,
+    label,
+    clearable = false,
+    onChange,
+    validate,
+    validationErrorMessage,
+    validator,
+    disabled = false
+}: WihTimeInputProps) => {
     const theme = useWihTheme();
     const {t} = useTranslation();
     const [show, setShow] = useState<boolean>(false);
 
     useWihValidationField({ validator, name, value, validate });
 
-    const onEndEditing = () => {
-        const invalid = validate ? !validate(value) : false;
+    const onEndEditing = (newValue?: Date | null) => {
+        const invalid = validate ? !validate(newValue) : false;
         validator?.handleValidationChange(name, invalid);
-    }
+    };
 
     const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
-        if(event.type == "dismissed"){
+        if (event.type === "dismissed") {
             setShow(false);
             return;
         }
@@ -39,46 +52,80 @@ export const WihTimeInput = ({value, name, onChange, validate, validationErrorMe
         const currentDate = selectedDate;
         setShow(false);
         onChange(currentDate);
-        onEndEditing();
+        onEndEditing(currentDate);
     };
 
-    const formattedTime = value
-        ? value.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    const handleClear = () => {
+        onChange(undefined);
+        onEndEditing(undefined);
+    };
+
+    const hasValue = !!value;
+    const formattedTime = hasValue
+        ? value!.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : t(Labels.placeholders.selectTime);
 
     let time = value;
-    if(!value){
+    if (!value) {
         time = new Date();
         time.setHours(18, 0, 0);
     }
 
+    const hasError = !!(validator?.hasValidationError(name) && validationErrorMessage);
+
     return (
         <>
-            <WihView>
-                <TouchableOpacity
+            <WihView transparent style={styles.wrapper}>
+                {label && (
+                    <WihText style={[styles.label, {color: theme.textSecondary}]}>
+                        {label}
+                    </WihText>
+                )}
+                <Pressable
                     onPress={() => setShow(true)}
                     disabled={disabled}
-                    style={[
+                    style={({pressed}) => [
                         styles.container,
                         {
-                            backgroundColor: disabled ? theme.backgroundDisabled : theme.background,
-                            borderColor: theme.primary,
+                            backgroundColor: disabled ? theme.backgroundDisabled : theme.inputBackground,
+                            borderColor: hasError ? theme.error : (hasValue && !disabled ? theme.primary : theme.border),
+                            opacity: pressed && !disabled ? 0.85 : 1,
                         },
                     ]}
                 >
-                    <WihText
-                        style={{
-                            color: disabled ? theme.textDisabled : theme.text,
-                            fontWeight: "500",
-                        }}
-                    >
-                        {formattedTime}
-                    </WihText>
-                </TouchableOpacity>
-                {
-                    validator?.hasValidationError(name) && validationErrorMessage
-                    && <WihText style={{color: theme.error}}>{t(validationErrorMessage)}</WihText>
-                }
+                    <View style={styles.leftContent}>
+                        <WihMaterialIcon
+                            name="access-time"
+                            size={18}
+                            color={disabled ? theme.textDisabled : theme.primary}
+                        />
+                        <WihText
+                            style={{
+                                color: disabled
+                                    ? theme.textDisabled
+                                    : hasValue
+                                        ? theme.text
+                                        : theme.placeholder,
+                                fontWeight: hasValue ? "600" : "400",
+                            }}
+                        >
+                            {formattedTime}
+                        </WihText>
+                    </View>
+                    {clearable && hasValue && !disabled && (
+                        <Pressable onPress={handleClear} hitSlop={10}>
+                            <WihMaterialIcon name="close" size={18} color={theme.icon} />
+                        </Pressable>
+                    )}
+                </Pressable>
+                {hasError && (
+                    <View style={styles.errorRow}>
+                        <WihMaterialIcon name="error-outline" size={15} color={theme.error} />
+                        <WihText style={[styles.errorText, {color: theme.error}]}>
+                            {t(validationErrorMessage!)}
+                        </WihText>
+                    </View>
+                )}
             </WihView>
 
             {show && (
@@ -90,16 +137,41 @@ export const WihTimeInput = ({value, name, onChange, validate, validationErrorMe
                 />
             )}
         </>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
+    wrapper: {
+        flex: 1,
+    },
+    label: {
+        fontSize: 13,
+        fontWeight: "600",
+        marginBottom: 6,
+    },
     container: {
-        padding: 10,
+        minHeight: 46,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
         borderWidth: 1,
-        borderRadius: 8,
+        borderRadius: 12,
+        flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
-        marginVertical: 8,
+        justifyContent: "space-between",
+    },
+    leftContent: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+    },
+    errorRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 5,
+        marginTop: 6,
+    },
+    errorText: {
+        fontSize: 13,
+        lineHeight: 18,
     },
 });

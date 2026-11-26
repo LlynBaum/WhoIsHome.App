@@ -1,9 +1,9 @@
 import {useSession} from "@/components/appContexts/AuthContext";
 import {WihAvatar} from "@/components/WihComponents/icon/WihAvatar";
 import {WihButton} from "@/components/WihComponents/input/WihButton";
-import {WihText} from "@/components/WihComponents/display/WihText";
+import {WihSectionTitle, WihText, WihTitle} from "@/components/WihComponents/display/WihText";
 import WihView from "@/components/WihComponents/view/WihView";
-import {Dimensions, StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {UserOverview, UserOverviewDto} from "@/constants/WihTypes/OverviewTypes";
 import WihEventList from "@/components/WihComponents/layout/event/WihEventList";
 import {useTranslation} from "react-i18next";
@@ -12,70 +12,132 @@ import {WihRefreshableScrollView} from "@/components/WihComponents/view/WihRefre
 import {useWihUser} from "@/components/appContexts/WihUserContext";
 import {WihApiFocus, WihApiFocusComponentParams} from "@/components/framework/wihApi/WihApiFocus";
 import {Endpoints} from "@/constants/endpoints";
+import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 const Profile = ({response, refresh}: WihApiFocusComponentParams<UserOverviewDto>) => {
     const {t} = useTranslation();
     const {signOut} = useSession();
     const {user} = useWihUser();
-
-    const dim = Dimensions.get("screen");
+    const theme = useWihTheme();
+    const insets = useSafeAreaInsets();
 
     const userOverview = new UserOverview(response);
     const userName = user?.userName ?? "";
+    const userEmail = user?.email ?? "";
 
     return (
         <WihView style={{flex: 1}}>
-            <WihRefreshableScrollView onRefresh={refresh} style={{height: "100%"}}>
-                <WihView style={styles.container}>
-                    <WihView style={styles.profileHeader}>
-                        <WihView style={styles.userInfo}>
-                            <WihAvatar name={userName} size={dim.scale * 14} style={styles.avatar}/>
-                            <WihText style={styles.userName}>{userName}</WihText>
-                        </WihView>
-                        <WihButton onPress={signOut}>
-                            {t(Labels.actions.logout)}
-                        </WihButton>
-                    </WihView>
+            <WihRefreshableScrollView
+                onRefresh={refresh}
+                contentContainerStyle={[
+                    styles.container,
+                    {paddingTop: Math.max(insets.top + 12, 24)}
+                ]}
+            >
+                <WihTitle style={styles.pageTitle}>{t(Labels.tabs.profile)}</WihTitle>
 
-                    <WihView style={styles.eventLists}>
-                        <WihEventList events={userOverview.Events}/>
-                    </WihView>
+                <WihView
+                    style={[
+                        styles.profileCard,
+                        {
+                            backgroundColor: theme.cardBackground,
+                            borderColor: theme.cardBorder,
+                            shadowColor: theme.shadow,
+                        }
+                    ]}
+                >
+                    <View style={styles.userInfo}>
+                        <WihAvatar name={userName} size={58} />
+                        <View style={styles.userTextCol}>
+                            <WihText style={styles.userName} numberOfLines={1}>{userName}</WihText>
+                            {userEmail ? (
+                                <WihText style={[styles.userEmail, {color: theme.textSecondary}]} numberOfLines={1}>
+                                    {userEmail}
+                                </WihText>
+                            ) : null}
+                        </View>
+                    </View>
+                    <WihButton
+                        variant="outline"
+                        icon="logout"
+                        onPress={signOut}
+                    >
+                        {t(Labels.actions.logout)}
+                    </WihButton>
+                </WihView>
+
+                <WihView transparent style={styles.eventLists}>
+                    <View style={styles.sectionHeader}>
+                        <WihSectionTitle>{t(Labels.titles.myEvents)}</WihSectionTitle>
+                        <View style={[styles.countBadge, {backgroundColor: theme.primarySoft}]}>
+                            <WihText style={[styles.countText, {color: theme.primary}]}>
+                                {userOverview.Events.length}
+                            </WihText>
+                        </View>
+                    </View>
+                    <WihEventList events={userOverview.Events}/>
                 </WihView>
             </WihRefreshableScrollView>
         </WihView>
     );
-}
+};
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
+        paddingHorizontal: 20,
+        paddingBottom: 40,
+        gap: 20,
+    },
+    pageTitle: {
+        fontSize: 28,
+    },
+    profileCard: {
         padding: 20,
-        paddingTop: 40,
-        marginTop: 20
-    },
-    profileHeader: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 35,
-        paddingHorizontal: 10
-    },
-    avatar: {
-        marginRight: 10
+        borderRadius: 18,
+        borderWidth: 1,
+        gap: 18,
+        shadowOffset: {width: 0, height: 2},
+        shadowOpacity: 1,
+        shadowRadius: 8,
+        elevation: 2,
     },
     userInfo: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 14,
+    },
+    userTextCol: {
         flex: 1,
-        flexDirection: "row"
+        gap: 2,
     },
     userName: {
-        textAlignVertical: "center",
-        fontSize: 18,
-        fontWeight: "bold"
+        fontSize: 20,
+        fontWeight: "700",
+    },
+    userEmail: {
+        fontSize: 14,
     },
     eventLists: {
-        flex: 1
-    }
+        flex: 1,
+        gap: 12,
+    },
+    sectionHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+    },
+    countBadge: {
+        paddingHorizontal: 10,
+        paddingVertical: 2,
+        borderRadius: 999,
+    },
+    countText: {
+        fontSize: 13,
+        fontWeight: "700",
+    },
 });
 
 export default function () {
-    return <WihApiFocus endpoint={Endpoints.quarries.userOverview.url} method="GET" Component={Profile} />
+    return <WihApiFocus endpoint={Endpoints.quarries.userOverview.url} method="GET" Component={Profile} />;
 }

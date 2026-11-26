@@ -1,18 +1,18 @@
 import WihView from "@/components/WihComponents/view/WihView";
-import {StyleSheet} from "react-native";
+import {StyleSheet, ViewStyle} from "react-native";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 
-const WihDivider = () => {
+const WihDivider = ({style}: {style?: ViewStyle}) => {
     const theme = useWihTheme();
-    return  <WihView style={[styles.divider, {backgroundColor: theme.divider}]} />
+    return <WihView style={[styles.divider, {backgroundColor: theme.divider}, style]} />;
 }
 
 const styles = StyleSheet.create({
     divider: {
         height: 1,
-        width: "80%",
-        marginVertical: 20,
+        width: "100%",
+        marginVertical: 14,
     }
-})
+});
 
 export default WihDivider;

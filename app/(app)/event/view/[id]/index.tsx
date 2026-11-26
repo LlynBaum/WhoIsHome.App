@@ -1,4 +1,4 @@
-import {WihText} from "@/components/WihComponents/display/WihText";
+import {WihSectionTitle, WihText} from "@/components/WihComponents/display/WihText";
 import {useLocalSearchParams, useRouter} from "expo-router";
 import EventViewLayout from "@/components/pages/EventView/EventViewLayout";
 import React, {useCallback, useState} from "react";
@@ -7,15 +7,17 @@ import WihIconRow from "@/components/WihComponents/icon/WihIconRow";
 import Labels from "@/constants/locales/Labels";
 import WihView from "@/components/WihComponents/view/WihView";
 import {formatDate, timeDisplayString, timeStringToDate} from "@/helper/datetimehelper";
-import {StyleSheet} from "react-native";
+import {Pressable, StyleSheet, View} from "react-native";
 import {useTranslation} from "react-i18next";
 import useWihApiFocus, {WihApiFocus} from "@/components/framework/wihApi/WihApiFocus";
 import useWihApi from "@/hooks/useWihApi";
 import {EventGroup, EventGroupModel} from "@/constants/WihTypes/Event/EventGroup";
 import {EventInstanceModel} from "@/constants/WihTypes/Event/EventInstance";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
-import {WihButton, WihIconButton, WihTextButton} from "@/components/WihComponents/input/WihButton";
+import {WihButton, WihIconButton} from "@/components/WihComponents/input/WihButton";
 import {WihErrorView} from "@/components/WihComponents/feedback/WihErrorView";
+import WihDivider from "@/components/WihComponents/layout/WihDivider";
+import {MaterialIcons} from "@expo/vector-icons";
 
 type EventInstanceQueryParams = {
     start: string;
@@ -24,7 +26,7 @@ type EventInstanceQueryParams = {
 
 export default function () {
     const { id } = useLocalSearchParams<{ id: string }>();
-    return <WihApiFocus Component={EventGroupView} endpoint={Endpoints.eventGroup.withId(id)} method="GET" />
+    return <WihApiFocus Component={EventGroupView} endpoint={Endpoints.eventGroup.withId(id)} method="GET" />;
 }
 
 function EventGroupView({response}: {response: EventGroupModel}) {
@@ -52,8 +54,8 @@ function EventGroupView({response}: {response: EventGroupModel}) {
     const event = new EventGroup(response);
 
     const handleToggleInstances = useCallback(() => {
-        setShowInstances(!showInstances);
-    }, [showInstances]);
+        setShowInstances(prev => !prev);
+    }, []);
 
     const canGoBack = React.useMemo(() => {
         const prevDate = new Date(date);
@@ -84,9 +86,9 @@ function EventGroupView({response}: {response: EventGroupModel}) {
     }, [date]);
 
     const resetToToday = useCallback(() => {
-        const date = new Date();
-        setDate(date);
-        refresh({ start: formatDate(date), weeks: 2 });
+        const today = new Date();
+        setDate(today);
+        refresh({ start: formatDate(today), weeks: 2 });
     }, []);
 
     const isInstanceModified = (instance: EventInstanceModel): boolean => {
@@ -103,163 +105,214 @@ function EventGroupView({response}: {response: EventGroupModel}) {
     const getWeekDays = () => {
         const weekDayIndexes = [1, 2, 3, 4, 5, 6, 0];
         return weekDayIndexes.map(i => {
-            const isActive = event.weekDays.filter(w => w == i).length > 0;
+            const isActive = event.weekDays.some(w => w === i);
             return (
                 <WihView
                     key={i}
                     style={[
                         styles.weekDayOption,
-                        {borderColor: isActive ? theme.primary : theme.border},
-                        isActive && {
-                            backgroundColor: theme.primary,
+                        {
+                            borderColor: isActive ? theme.primary : theme.border,
+                            backgroundColor: isActive ? theme.primary : theme.surfaceSecondary,
                         },
                     ]}
                 >
                     <WihText
                         style={{
-                            color: isActive ? theme.textInverse : theme.text,
+                            color: isActive ? theme.textInverse : theme.textSecondary,
+                            fontSize: 12,
+                            fontWeight: "700",
                         }}
                     >
                         {t(Labels.weekdays.shortByNumber[i])}
                     </WihText>
                 </WihView>
-            )
+            );
         });
-    }
+    };
 
     return (
         <EventViewLayout title={event.title} userId={event.userId} onEdit={onEdit} onDelete={deleteEvent} onRefresh={refresh}>
             <WihIconRow name="date-range" flexDirection="column">
-                <WihView style={styles.container}>
-                    <WihText style={styles.labels}>{t(Labels.labels.startDate)}: </WihText>
-                    <WihText>{event.startDate.toLocaleDateString()}</WihText>
-                </WihView>
-                <WihView style={styles.container}>
-                    <WihText style={styles.labels}>{t(Labels.labels.endDate)}: </WihText>
-                    <WihText>{event.endDate?.toLocaleDateString() ?? "N/A"}</WihText>
-                </WihView>
+                <View style={styles.detailRow}>
+                    <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.startDate)}</WihText>
+                    <WihText style={styles.valueText}>{event.startDate.toLocaleDateString()}</WihText>
+                </View>
+                <View style={styles.detailRow}>
+                    <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.endDate)}</WihText>
+                    <WihText style={styles.valueText}>{event.endDate?.toLocaleDateString() ?? "–"}</WihText>
+                </View>
             </WihIconRow>
 
-            <WihView style={[styles.container, {gap: 10, marginBottom: 20}]}>
+            <View style={styles.weekDaysRow}>
                 {getWeekDays()}
-            </WihView>
+            </View>
 
-            <WihIconRow name="timeline" flexDirection="column">
-                <WihView style={styles.container}>
-                    <WihText style={styles.labels}>{t(Labels.labels.startTime)}: </WihText>
-                    <WihText>{timeDisplayString(event.startTime)}</WihText>
-                </WihView>
+            <WihDivider />
+
+            <WihIconRow name="schedule" flexDirection="column">
+                <View style={styles.detailRow}>
+                    <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.startTime)}</WihText>
+                    <WihText style={styles.valueText}>{timeDisplayString(event.startTime)}</WihText>
+                </View>
                 {event.endTime && (
-                    <WihView style={styles.container}>
-                        <WihText style={styles.labels}>{t(Labels.labels.endTime)}: </WihText>
-                        <WihText>{timeDisplayString(event.endTime)}</WihText>
-                    </WihView>
+                    <View style={styles.detailRow}>
+                        <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.endTime)}</WihText>
+                        <WihText style={styles.valueText}>{timeDisplayString(event.endTime)}</WihText>
+                    </View>
                 )}
             </WihIconRow>
 
-            <WihIconRow name="home" flexDirection="row">
-                <WihText style={styles.labels}>{t(Labels.labels.presenceType)}: </WihText>
-                <WihText>{event.presenceType}</WihText>
+            <WihDivider />
+
+            <WihIconRow name="home" flexDirection="column">
+                <View style={styles.detailRow}>
+                    <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.presenceType)}</WihText>
+                    <WihText style={styles.valueText}>{t(`PresenceType.${event.presenceType}`, {defaultValue: event.presenceType})}</WihText>
+                </View>
+                <View style={styles.detailRow}>
+                    <WihText style={[styles.labels, {color: theme.textSecondary}]}>{t(Labels.labels.dinnerTime)}</WihText>
+                    <WihText style={styles.valueText}>{event.dinnerTime ? timeDisplayString(event.dinnerTime) : "–"}</WihText>
+                </View>
             </WihIconRow>
 
-            <WihIconRow name="schedule" flexDirection="row">
-                <WihText style={styles.labels}>{t(Labels.labels.dinnerTime)}: </WihText>
-                <WihText>{event.dinnerTime ? timeDisplayString(event.dinnerTime) : "-"}</WihText>
-            </WihIconRow>
+            <WihDivider />
 
-            <WihIconRow name="event-note" flexDirection="column">
-                <WihButton
-                    onPress={handleToggleInstances}
-                    style={styles.instanceToggle}
-                >
-                    {showInstances
-                        ? t(Labels.actions.hideInstances)
-                        : t(Labels.actions.viewInstances)}
-                </WihButton>
-            </WihIconRow>
-            <WihView style={styles.eventPreviewContainer}>
-                {showInstances && (
-                    <WihView style={styles.instanceSection}>
-                        {/* Period Navigation */}
-                        <WihView style={styles.navigationContainer}>
-                            <WihIconButton onPress={goToPreviousPeriod} disabled={!canGoBack} buttonStyle={styles.navButton} size={20} name="arrow-back" />
-                            <WihIconButton onPress={resetToToday} buttonStyle={styles.todayButton} size={20} name="today" />
-                            <WihIconButton onPress={goToNextPeriod} buttonStyle={styles.navButton} size={20} name="arrow-forward" />
+            <WihButton
+                variant="outline"
+                fullWidth
+                icon={showInstances ? "expand-less" : "expand-more"}
+                onPress={handleToggleInstances}
+            >
+                {showInstances
+                    ? t(Labels.actions.hideInstances)
+                    : t(Labels.actions.viewInstances)}
+            </WihButton>
+
+            {showInstances && (
+                <WihView transparent style={styles.instanceSection}>
+                    <WihSectionTitle>{t(Labels.titles.upcomingInstances)}</WihSectionTitle>
+
+                    {/* Period Navigation */}
+                    <WihView transparent style={styles.navigationContainer}>
+                        <WihIconButton
+                            onPress={goToPreviousPeriod}
+                            disabled={!canGoBack}
+                            buttonStyle={styles.navButton}
+                            size={20}
+                            name="arrow-back"
+                        />
+                        <WihIconButton
+                            onPress={resetToToday}
+                            buttonStyle={styles.todayButton}
+                            size={20}
+                            name="today"
+                        />
+                        <WihIconButton
+                            onPress={goToNextPeriod}
+                            buttonStyle={styles.navButton}
+                            size={20}
+                            name="arrow-forward"
+                        />
+                    </WihView>
+
+                    {/* Current Period Display */}
+                    <WihText style={[styles.periodLabel, {color: theme.textSecondary}]}>
+                        {date.toLocaleDateString()} – {new Date(date.getTime() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString()}
+                    </WihText>
+
+                    {/* Loading State */}
+                    {isLoading && (
+                        <WihView transparent style={styles.instanceList}>
+                            <WihText style={{color: theme.textSecondary, textAlign: "center"}}>
+                                {t(Labels.message.loading)}
+                            </WihText>
                         </WihView>
+                    )}
 
-                        {/* Current Period Display */}
-                        <WihText style={styles.periodLabel}>
-                            {date.toLocaleDateString()} - {new Date(date.getTime() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString()}
-                        </WihText>
+                    {/* Error State */}
+                    {error && !isLoading && (
+                        <WihView transparent style={styles.instanceList}>
+                            <WihErrorView error={error} refresh={refresh} />
+                        </WihView>
+                    )}
 
-                        {/* Loading State */}
-                        {isLoading && (
-                            <WihView style={styles.instanceList}>
-                                <WihText>{t(Labels.message.loading)}</WihText>
-                            </WihView>
-                        )}
+                    {/* Instances List */}
+                    {!isLoading && !error && data && (
+                        <WihView transparent style={styles.instanceList}>
+                            {data.length === 0 ? (
+                                <WihText style={{color: theme.textSecondary, textAlign: "center", paddingVertical: 12}}>
+                                    {t(Labels.message.noUpcomingInstances)}
+                                </WihText>
+                            ) : (
+                                data.map((instance) => {
+                                    const instanceDate = new Date(instance.date);
+                                    const isModified = isInstanceModified(instance);
 
-                        {/* Error State */}
-                        {error && !isLoading && (
-                            <WihView style={styles.instanceList}>
-                                <WihErrorView error={error} refresh={refresh} />
-                            </WihView>
-                        )}
-
-                        {/* Instances List */}
-                        {!isLoading && !error && data && (
-                            <WihView style={styles.instanceList}>
-                                {data.length === 0 ? (
-                                    <WihText>{t(Labels.message.noUpcomingInstances)}</WihText>
-                                ) : (
-                                    data.map((instance) => {
-                                        const instanceDate = new Date(instance.date);
-                                        const isModified = isInstanceModified(instance);
-
-                                        return (
-                                            <WihTextButton
-                                                key={instance.date}
-                                                onPress={() => router.push(`/(app)/event/view/${response.id}/${instance.date}`)}
-                                                style={styles.instanceButton}
-                                            >
-                                                <WihView style={styles.instanceButtonContent}>
-                                                    <WihView style={{flex: 1}}>
-                                                        <WihText style={styles.instanceDate}>
-                                                            {instanceDate.toLocaleDateString()} - {instanceDate.toLocaleDateString(undefined, {weekday: 'short'})}
-                                                        </WihText>
-                                                        <WihText style={styles.instanceTime}>
-                                                            {timeDisplayString(timeStringToDate(instance.startTime))}
-                                                            {instance.endTime && ` - ${timeDisplayString(timeStringToDate(instance.endTime))}`}
-                                                        </WihText>
-                                                    </WihView>
-                                                    {isModified && (
-                                                        <WihText style={[styles.modifiedBadge, {color: theme.primary}]}>
+                                    return (
+                                        <Pressable
+                                            key={instance.date}
+                                            onPress={() => router.push(`/(app)/event/view/${response.id}/${instance.date}`)}
+                                            style={({pressed}) => [
+                                                styles.instanceButton,
+                                                {
+                                                    backgroundColor: pressed ? theme.surfaceSecondary : theme.surface,
+                                                    borderColor: isModified ? theme.primary : theme.borderSubtle,
+                                                }
+                                            ]}
+                                        >
+                                            <View style={styles.instanceButtonContent}>
+                                                <View style={{flex: 1}}>
+                                                    <WihText style={styles.instanceDate}>
+                                                        {instanceDate.toLocaleDateString(undefined, {weekday: 'short'})}, {instanceDate.toLocaleDateString()}
+                                                    </WihText>
+                                                    <WihText style={[styles.instanceTime, {color: theme.textSecondary}]}>
+                                                        {timeDisplayString(timeStringToDate(instance.startTime))}
+                                                        {instance.endTime && ` – ${timeDisplayString(timeStringToDate(instance.endTime))}`}
+                                                    </WihText>
+                                                </View>
+                                                {isModified && (
+                                                    <View style={[styles.modifiedBadge, {backgroundColor: theme.primarySoft}]}>
+                                                        <WihText style={[styles.modifiedBadgeText, {color: theme.primary}]}>
                                                             {t(Labels.labels.modified)}
                                                         </WihText>
-                                                    )}
-                                                </WihView>
-                                            </WihTextButton>
-                                        );
-                                    })
-                                )}
-                            </WihView>
-                        )}
-                    </WihView>
-                )}
-            </WihView>
+                                                    </View>
+                                                )}
+                                                <MaterialIcons name="chevron-right" size={20} color={theme.icon} />
+                                            </View>
+                                        </Pressable>
+                                    );
+                                })
+                            )}
+                        </WihView>
+                    )}
+                </WihView>
+            )}
         </EventViewLayout>
-    )
+    );
 }
 
 const CIRCLE_SIZE = 36;
 
 const styles = StyleSheet.create({
-    container: {
-        display: "flex",
-        flexDirection: "row"
+    detailRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
     },
     labels: {
-        fontWeight: "bold"
+        fontSize: 14,
+        fontWeight: "500",
+    },
+    valueText: {
+        fontSize: 15,
+        fontWeight: "700",
+    },
+    weekDaysRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        gap: 6,
+        marginTop: 4,
     },
     weekDayOption: {
         width: CIRCLE_SIZE,
@@ -267,60 +320,58 @@ const styles = StyleSheet.create({
         borderRadius: CIRCLE_SIZE / 2,
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: 2
-    },
-    instanceToggle: {
-        alignSelf: 'flex-start',
+        borderWidth: 1.5,
     },
     instanceSection: {
-        marginTop: 12,
+        marginTop: 18,
         gap: 12,
     },
     navigationContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 10,
     },
     navButton: {
         flex: 1,
-        alignItems: 'center',
     },
     todayButton: {
         flex: 1,
-        alignItems: 'center',
     },
     periodLabel: {
         textAlign: 'center',
-        fontSize: 12,
-        opacity: 0.7,
+        fontSize: 13,
+        fontWeight: "600",
     },
     instanceList: {
-        gap: 8,
+        gap: 10,
     },
     instanceButton: {
-        padding: 12,
-        borderRadius: 5,
+        padding: 14,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: "gray",
     },
     instanceButtonContent: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: 10,
     },
     instanceDate: {
-        fontWeight: '600',
+        fontWeight: '700',
+        fontSize: 15,
     },
     instanceTime: {
-        fontSize: 12,
-        opacity: 0.7,
-        marginTop: 4,
+        fontSize: 13,
+        marginTop: 2,
     },
     modifiedBadge: {
-        fontSize: 10,
-        fontWeight: 'bold',
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 6,
+    },
+    modifiedBadgeText: {
+        fontSize: 11,
+        fontWeight: '700',
         textTransform: 'uppercase',
     },
-    eventPreviewContainer: {
-        padding: 30,
-    }
 });

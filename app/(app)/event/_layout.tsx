@@ -1,42 +1,28 @@
 import {Stack} from "expo-router";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
-import {Colors} from "@/constants/Colors";
 
 export default function EventLayout() {
     const theme = useWihTheme();
 
-    const screenOptions = {
+    const commonScreenOptions = {
+        presentation: "modal" as const,
+        title: "",
+        headerStyle: {backgroundColor: theme.surface},
+        headerTintColor: theme.text,
+        headerTitleStyle: {
+            fontWeight: "700" as const,
+        },
         contentStyle: {
             backgroundColor: theme.background
         }
     };
 
     return (
-        <Stack screenOptions={screenOptions}>
-            <Stack.Screen name="view/[id]/index" options={{
-                presentation: "modal",
-                title: "Unknown",
-                headerStyle: {backgroundColor: theme.background},
-                headerTintColor: theme.text
-            }}/>
-            <Stack.Screen name="view/[id]/[date]" options={{
-                presentation: "modal",
-                title: "Unknown",
-                headerStyle: {backgroundColor: theme.background},
-                headerTintColor: theme.text
-            }}/>
-            <Stack.Screen name="edit/[id]/index" options={{
-                presentation: "modal",
-                title: "Unknown",
-                headerStyle: {backgroundColor: theme.background},
-                headerTintColor: theme.text
-            }}/>
-            <Stack.Screen name="edit/[id]/[date]" options={{
-                presentation: "modal",
-                title: "Unknown",
-                headerStyle: {backgroundColor: theme.background},
-                headerTintColor: theme.text
-            }}/>
+        <Stack screenOptions={commonScreenOptions}>
+            <Stack.Screen name="view/[id]/index" />
+            <Stack.Screen name="view/[id]/[date]" />
+            <Stack.Screen name="edit/[id]/index" />
+            <Stack.Screen name="edit/[id]/[date]" />
         </Stack>
-    )
+    );
 }

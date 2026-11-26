@@ -6,11 +6,8 @@ import Labels from "@/constants/locales/Labels";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 
 const TabIconProps = {
-    size: 28,
-    style: {
-        marginBottom: -3
-    }
-}
+    size: 25,
+};
 
 const TabsLayout = () => {
     const {t} = useTranslation();
@@ -20,9 +17,21 @@ const TabsLayout = () => {
         <Tabs
             screenOptions={{
                 tabBarActiveTintColor: theme.tint,
+                tabBarInactiveTintColor: theme.icon,
                 headerShown: false,
-                tabBarStyle: { backgroundColor: theme.background }
-            }}>
+                tabBarStyle: {
+                    backgroundColor: theme.surface,
+                    borderTopColor: theme.borderSubtle,
+                    height: 62,
+                    paddingBottom: 8,
+                    paddingTop: 6,
+                },
+                tabBarLabelStyle: {
+                    fontSize: 12,
+                    fontWeight: "600",
+                }
+            }}
+        >
             <Tabs.Screen
                 name="index"
                 options={{
@@ -37,8 +46,11 @@ const TabsLayout = () => {
                 options={{
                     title: t(Labels.tabs.create),
                     tabBarIcon: ({color, focused}) => (
-                        <WihMaterialIcon name={focused ? 'add-circle' : 'add-circle-outline'}
-                                         color={color} {...TabIconProps} />
+                        <WihMaterialIcon
+                            name={focused ? 'add-circle' : 'add-circle-outline'}
+                            color={color}
+                            {...TabIconProps}
+                        />
                     )
                 }}
             />
@@ -47,8 +59,11 @@ const TabsLayout = () => {
                 options={{
                     title: t(Labels.tabs.profile),
                     tabBarIcon: ({color, focused}) => (
-                        <MaterialCommunityIcon name={focused ? 'account-circle' : 'account-circle-outline'}
-                                               color={color} {...TabIconProps} />
+                        <MaterialCommunityIcon
+                            name={focused ? 'account-circle' : 'account-circle-outline'}
+                            color={color}
+                            {...TabIconProps}
+                        />
                     ),
                 }}
             />

@@ -3,16 +3,22 @@
   "RepeatedEvent": "Wiederholendes Event",
   "PresenceType": {
     "Unknown": "Unbekannt",
-    "Late": "Spät",
-    "NotPresent": "Nicht Anwesend"
+    "Default": "Zu Hause",
+    "AtHome": "Zu Hause",
+    "Late": "Später",
+    "NotPresent": "Abwesend"
   },
   "Titles": {
-    "Welcome": "Willkommen",
-    "Login": "Anmelden",
-    "Register": "Registrieren",
-    "AppConfig": "App Configuration",
-    "EventCreator": "Event Erstellung",
+    "Welcome": "Who Is Home",
+    "Login": "Willkommen zurück",
+    "Register": "Konto erstellen",
+    "AppConfig": "App-Konfiguration",
+    "EventCreator": "Neues Event",
     "Summary": "Zusammenfassung",
+    "MyEvents": "Meine geplanten Events",
+    "UserEvents": "Geplante Events",
+    "UpcomingInstances": "Bevorstehende Termine",
+    "NotFound": "Seite nicht gefunden",
     "CreateFlow": {
       "TitleStep": "Name des Events",
       "DateStep": "Datum und Zeit",
@@ -22,7 +28,10 @@
   "Sections": {
     "Today": "Heute",
     "ThisWeek": "Diese Woche",
-    "Other": "Andere"
+    "Other": "Andere",
+    "General": "Event-Details",
+    "Schedule": "Datum & Uhrzeit",
+    "DinnerPresence": "Abendessen & Anwesenheit"
   },
   "Labels": {
     "Date": "Datum",
@@ -30,20 +39,26 @@
     "EndTime": "Endzeit",
     "PresenceType": "Anwesenheit",
     "DinnerTime": "Ankunftszeit",
-    "StartDate": "Start Datum",
-    "EndDate": "End Datum",
+    "StartDate": "Startdatum",
+    "EndDate": "Enddatum",
     "Single": "Einmalig",
     "Repeating": "Wiederholend",
-    "Modified": "Geändert"
+    "Modified": "Geändert",
+    "Email": "E-Mail-Adresse",
+    "Password": "Passwort",
+    "UserName": "Benutzername",
+    "EventType": "Häufigkeit",
+    "Weekdays": "Wochentage",
+    "Optional": "Optional"
   },
   "Tabs": {
-    "Home": "Home",
+    "Home": "Übersicht",
     "Create": "Erstellen",
     "Profile": "Profil",
     "Login": "Anmelden",
     "Register": "Registrieren",
-    "Daily": "Täglich",
-    "Weekly": "Wöchentlich"
+    "Daily": "Heute",
+    "Weekly": "Woche"
   },
   "Actions": {
     "Login": "Anmelden",
@@ -53,88 +68,99 @@
     "Cancel": "Abbrechen",
     "Edit": "Bearbeiten",
     "Next": "Weiter",
-    "Previous": "Vorherige",
+    "Previous": "Zurück",
     "Back": "Zurück",
-    "Finish": "Beenden",
-    "Create": "Erstellen",
+    "Finish": "Fertig",
+    "Create": "Event erstellen",
     "Confirm": "Bestätigen",
     "Delete": "Löschen",
-    "ViewGroup": "Gruppe ansehen",
-    "EditGroup": "Gruppe bearbeiten",
-    "HideInstances": "Events ausblenden",
-    "ViewInstances": "Events anzeigen",
-    "Today": "Heute"
+    "ViewGroup": "Wiederholende Serie ansehen",
+    "EditGroup": "Wiederholende Serie bearbeiten",
+    "HideInstances": "Termine ausblenden",
+    "ViewInstances": "Termine anzeigen",
+    "Today": "Heute",
+    "Retry": "Erneut versuchen",
+    "GoHome": "Zur Startseite",
+    "Clear": "Leeren"
   },
   "Placeholders": {
     "BaseUri": "URL",
-    "ApiKey": "API Schlüssel",
-    "Title": "Titel",
-    "UserName": "Benutzername",
-    "Email": "Email",
-    "Password": "Passwort",
+    "ApiKey": "API-Schlüssel",
+    "Title": "z.B. Fußballtraining, Spätschicht...",
+    "UserName": "Benutzername wählen",
+    "Email": "name@beispiel.de",
+    "Password": "Passwort eingeben",
     "SelectDate": "Datum wählen",
-    "SelectTime": "Zeit wählen",
-    "Picker": "Wählen Sie"
+    "SelectTime": "Uhrzeit wählen",
+    "Picker": "Auswählen"
   },
   "Toast": {
     "Success": {
-      "UpdateEvent" : "Event wurde aktualisiert",
+      "UpdateEvent": "Event wurde aktualisiert",
       "EventCreated": "Event wurde erstellt"
     },
-    "Error" : {
-      "UpdateEvent" : "Aktualisierung fehlgeschlagen",
-      "EventCreated": "Event konnte nicht erstelt werden",
-      "FixValidationError": "Keine gültige Eingabe"
+    "Error": {
+      "UpdateEvent": "Aktualisierung fehlgeschlagen",
+      "EventCreated": "Event konnte nicht erstellt werden",
+      "FixValidationError": "Bitte überprüfe die markierten Felder"
     }
   },
   "Message": {
-    "ViewInstance": "Du siehst gerade ein einzelnes Event an.",
-    "EditInstance": "Du bearbeitest ein einzelnes Event.",
+    "ViewInstance": "Du siehst einen einzelnen Termin einer wiederholenden Serie.",
+    "EditInstance": "Du bearbeitest einen einzelnen Termin einer wiederholenden Serie.",
     "Loading": "Lädt...",
-    "NoUpcomingInstances": "Keine bevorstehenden Events."
+    "NoUpcomingInstances": "Keine bevorstehenden Termine in diesem Zeitraum.",
+    "NoAccountYet": "Noch kein Konto?",
+    "AlreadyHaveAccount": "Bereits ein Konto?",
+    "DinnerTimeHint": "Wähle oben 'Später', um eine Ankunftszeit festzulegen.",
+    "NotFoundDescription": "Die gesuchte Seite existiert leider nicht.",
+    "NoUsersFound": "Keine Haushaltsmitglieder gefunden."
   },
   "Headers": {
-    "Unknown": "Unbekannt",
-    "Editing": "Editieren"
+    "Unknown": "Event",
+    "Editing": "Bearbeiten"
   },
   "Errors": {
-    "InvalidCredentials": "Ungültige Anmeldedaten, bitte versuche es erneut.",
+    "InvalidCredentials": "Ungültige Anmeldedaten. Bitte versuche es erneut.",
     "Header": "Fehler",
-    "Generic": "Ups, ein unerwarteter Fehler ist aufgetreten!",
-    "MissingEmail": "Email ist erforderlich!",
-    "MissingPassword": "Password ist erforderlich!",
-    "MissingUsername": "Benutzername ist erforderlich!",
-    "MissingBaseUri": "Base Url ist erforderlich!",
-    "MissingApiKey": "Api Key ist erforderlich!",
+    "Generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "MissingEmail": "Bitte gib deine E-Mail-Adresse ein.",
+    "MissingPassword": "Bitte gib dein Passwort ein.",
+    "MissingUsername": "Bitte gib einen Benutzernamen ein.",
+    "MissingBaseUri": "Base URL ist erforderlich!",
+    "MissingApiKey": "API-Key ist erforderlich!",
     "Validation": {
       "Title": "Der Titel muss zwischen 1 und 50 Zeichen lang sein.",
-      "StartTime": "Startzeit ist erforderlich",
-      "EndTime": "Endzeit muss später als die Startzeit sein.",
-      "Date": "Datum ist erforderlich",
-      "StartDate": "Start Datum ist erforderlich.",
-      "EndDate": "End Datum muss nach dem Start Datum sein.",
-      "Weekdays": "Mindestens eine Wochentag ist erforderlich.",
+      "StartTime": "Startzeit ist erforderlich.",
+      "EndTime": "Endzeit muss nach der Startzeit liegen.",
+      "Date": "Datum ist erforderlich.",
+      "StartDate": "Startdatum ist erforderlich.",
+      "EndDate": "Enddatum muss nach dem Startdatum liegen.",
+      "Weekdays": "Bitte wähle mindestens einen Wochentag.",
       "PresenceType": {
-        "Late": "Zeit ist erforderlich mit \"Spät\".",
-        "Other": "Du kannst keine zeit wählen wen Anwesenheit nicht \"Spät\" ist."
+        "Late": "Bei 'Später' ist eine Ankunftszeit erforderlich.",
+        "Other": "Ankunftszeit kann nur bei 'Später' gewählt werden."
       },
-      "DinnerTime": "Abendessen Zeit ist erforderlich",
-      "FirstOccurrence": "Start Date ist erforderlich"
+      "DinnerTime": "Ankunftszeit ist erforderlich.",
+      "FirstOccurrence": "Startdatum ist erforderlich."
     },
-    "NoEvents" : "Dieser Benutzer hat noch keine Events."
+    "NoEvents": "Noch keine geplanten Events vorhanden."
   },
   "DailyOverviewCard": {
-    "UnknownTime": "Unbekannt"
+    "UnknownTime": "Pünktlich"
   },
   "Descriptions": {
-    "EventCreator": "Hier kannst du ein neues Event erstellen:",
+    "EventCreator": "Trage ein, wann du unterwegs bist oder später zum Essen kommst.",
+    "LoginSubtitle": "Melde dich an, um zu sehen, wer heute zu Hause ist.",
+    "RegisterSubtitle": "Erstelle ein Konto, um deine Termine zu teilen.",
+    "HomeSubtitle": "Anwesenheit & Abendessen im Überblick",
     "CreateFlow": {
       "TitleStep": "Gib deinem Event einen Namen."
     }
   },
   "Dialog": {
     "DeleteTitle": "Event löschen?",
-    "DeleteMessage": "Willst du wirklich dieses Event löschen?"
+    "DeleteMessage": "Möchtest du dieses Event wirklich löschen? Dies kann nicht rückgängig gemacht werden."
   },
   "Weekdays": {
     "ShortByNumber": {

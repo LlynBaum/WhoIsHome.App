@@ -2,38 +2,57 @@ import React, {ComponentProps, PropsWithChildren} from "react";
 import {MaterialIcons} from "@expo/vector-icons";
 import WihView from "@/components/WihComponents/view/WihView";
 import {WihMaterialIcon} from "@/components/WihComponents/icon/WihIcon";
-import {StyleSheet} from "react-native";
+import {StyleSheet, ViewStyle} from "react-native";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 
 interface WihIconRowProps {
-    name: ComponentProps<typeof MaterialIcons>["name"],
-    flexDirection: "row" | "column";
+    name: ComponentProps<typeof MaterialIcons>["name"];
+    flexDirection?: "row" | "column";
+    style?: ViewStyle;
 }
 
-const WihIconRow = ({children, name, flexDirection}: PropsWithChildren<WihIconRowProps>) => {
+const WihIconRow = ({children, name, flexDirection = "column", style}: PropsWithChildren<WihIconRowProps>) => {
     const theme = useWihTheme();
 
     return (
-        <WihView style={styles.container}>
-            <WihMaterialIcon name={name} size={22} color={theme.primary} />
-            <WihView style={[styles.dataContainer, {flexDirection: flexDirection}]}>
+        <WihView transparent style={[styles.container, style]}>
+            <WihView style={[styles.iconBadge, {backgroundColor: theme.primarySoft}]}>
+                <WihMaterialIcon name={name} size={20} color={theme.primary} />
+            </WihView>
+            <WihView
+                transparent
+                style={[
+                    styles.dataContainer,
+                    {
+                        flexDirection,
+                        alignItems: flexDirection === "row" ? "center" : "stretch",
+                    }
+                ]}
+            >
                 {children}
             </WihView>
         </WihView>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
     container: {
-        display: "flex",
         flexDirection: "row",
+        alignItems: "flex-start",
+        gap: 14,
+        marginBottom: 16
+    },
+    iconBadge: {
+        width: 38,
+        height: 38,
+        borderRadius: 10,
         alignItems: "center",
-        gap: 20,
-        marginBottom: 20
+        justifyContent: "center",
+        marginTop: 2,
     },
     dataContainer: {
-        flexDirection: "row",
-        alignItems: "center"
+        flex: 1,
+        gap: 10,
     }
 });
 

@@ -5,7 +5,7 @@ import WihView from "@/components/WihComponents/view/WihView";
 import {WihButton} from "@/components/WihComponents/input/WihButton";
 import {useTranslation} from "react-i18next";
 import Labels from "@/constants/locales/Labels";
-import {ScrollView, StyleSheet} from "react-native";
+import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet} from "react-native";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 
 interface EventEditLayoutProps {
@@ -23,7 +23,7 @@ export default function EventEditLayout({title, userId, onCancel, onUpdate, chil
 
     const onUpdatedChecked = useCallback(() => {
         const allowed = permissionCheck(userId);
-        if(allowed){
+        if (allowed) {
             onUpdate();
         }
     }, [onUpdate, userId]);
@@ -35,24 +35,67 @@ export default function EventEditLayout({title, userId, onCancel, onUpdate, chil
 
     return (
         <WihView style={{flex: 1}}>
-            <ScrollView style={{height: "100%"}}>
-                <WihView style={styles.container}>
-                    {children}
-
-                    <WihView flex="row" center="vertical" style={{gap: 30}}>
-                        <WihButton style={{backgroundColor: theme.buttonBackgroundSecondary}} onPress={onCancel}>{t(Labels.actions.cancel)}</WihButton>
-                        <WihButton onPress={onUpdatedChecked}>{t(Labels.actions.save)}</WihButton>
+            <KeyboardAvoidingView
+                style={{flex: 1}}
+                behavior={Platform.OS === "ios" ? "padding" : undefined}
+            >
+                <ScrollView
+                    style={{flex: 1}}
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <WihView
+                        style={[
+                            styles.card,
+                            {
+                                backgroundColor: theme.cardBackground,
+                                borderColor: theme.cardBorder,
+                            }
+                        ]}
+                    >
+                        {children}
                     </WihView>
-                </WihView>
-            </ScrollView>
+
+                    <WihView transparent flex="row" style={styles.actionsRow}>
+                        <WihButton
+                            variant="secondary"
+                            style={styles.actionButton}
+                            onPress={onCancel}
+                        >
+                            {t(Labels.actions.cancel)}
+                        </WihButton>
+                        <WihButton
+                            variant="primary"
+                            icon="check"
+                            style={styles.actionButton}
+                            onPress={onUpdatedChecked}
+                        >
+                            {t(Labels.actions.save)}
+                        </WihButton>
+                    </WihView>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </WihView>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
+    scrollContent: {
         padding: 20,
-        paddingTop: 40
+        paddingBottom: 40,
+        gap: 20,
+    },
+    card: {
+        padding: 18,
+        borderRadius: 16,
+        borderWidth: 1,
+        gap: 6,
+    },
+    actionsRow: {
+        gap: 12,
+    },
+    actionButton: {
+        flex: 1,
     }
-})
+});

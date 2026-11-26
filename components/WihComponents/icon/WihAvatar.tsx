@@ -12,23 +12,40 @@ export interface AvatarProps {
 export const WihAvatar = ({name, size, style}: AvatarProps) => {
     const theme = useWihTheme();
 
-    const avatarSize = size ?? 40;
-    const letter = name.length > 0 ? name[0].toUpperCase() : "";
+    const avatarSize = size ?? 44;
+    const trimmed = name?.trim() ?? "";
+    const letter = trimmed.length > 0 ? trimmed[0].toUpperCase() : "?";
 
     return (
-        <WihView style={[{
-            height: avatarSize,
-            width: avatarSize,
-            borderRadius: avatarSize / 2,
-            backgroundColor: theme.primary,
-        }, styles.avatar, style]}>
-            <WihText style={[styles.letter, {
-                fontSize: avatarSize / 2,
-                color: theme.text,
-                fontFamily: "Roboto"
-            }]}>{letter}</WihText>
+        <WihView
+            style={[
+                {
+                    height: avatarSize,
+                    width: avatarSize,
+                    borderRadius: avatarSize / 2,
+                    backgroundColor: theme.primary,
+                    borderWidth: 2,
+                    borderColor: theme.primarySoft,
+                },
+                styles.avatar,
+                style
+            ]}
+        >
+            <WihText
+                style={[
+                    styles.letter,
+                    {
+                        fontSize: Math.round(avatarSize * 0.44),
+                        lineHeight: Math.round(avatarSize * 0.52),
+                        color: theme.textInverse,
+                        fontFamily: "Roboto"
+                    }
+                ]}
+            >
+                {letter}
+            </WihText>
         </WihView>
-    )
+    );
 }
 
 const styles = StyleSheet.create({

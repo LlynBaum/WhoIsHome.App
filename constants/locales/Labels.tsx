@@ -1,8 +1,10 @@
 const Labels = {
     presenceType: {
         unknown: "PresenceType.Unknown",
+        default: "PresenceType.Default",
         late: "PresenceType.Late",
-        notPresent: "PresenceType.NotPresent"
+        notPresent: "PresenceType.NotPresent",
+        atHome: "PresenceType.AtHome",
     },
     titles: {
         welcome: "Titles.Welcome",
@@ -11,6 +13,10 @@ const Labels = {
         appConfig: "Titles.AppConfig",
         eventCreator: "Titles.EventCreator",
         summary: "Titles.Summary",
+        myEvents: "Titles.MyEvents",
+        userEvents: "Titles.UserEvents",
+        upcomingInstances: "Titles.UpcomingInstances",
+        notFound: "Titles.NotFound",
         createFlow: {
             titleStep: "Titles.CreateFlow.TitleStep",
             dateStep: "Titles.CreateFlow.DateStep",
@@ -20,7 +26,10 @@ const Labels = {
     sections: {
         today: "Sections.Today",
         thisWeek: "Sections.ThisWeek",
-        other: "Sections.Other"
+        other: "Sections.Other",
+        general: "Sections.General",
+        schedule: "Sections.Schedule",
+        dinnerPresence: "Sections.DinnerPresence",
     },
     labels: {
         date: "Labels.Date",
@@ -33,6 +42,12 @@ const Labels = {
         single: "Labels.Single",
         repeating: "Labels.Repeating",
         modified: "Labels.Modified",
+        email: "Labels.Email",
+        password: "Labels.Password",
+        userName: "Labels.UserName",
+        eventType: "Labels.EventType",
+        weekdays: "Labels.Weekdays",
+        optional: "Labels.Optional",
     },
     tabs: {
         home: "Tabs.Home",
@@ -61,7 +76,10 @@ const Labels = {
         editGroup: "Actions.EditGroup",
         hideInstances: "Actions.HideInstances",
         viewInstances: "Actions.ViewInstances",
-        today: "Actions.Today"
+        today: "Actions.Today",
+        retry: "Actions.Retry",
+        goHome: "Actions.GoHome",
+        clear: "Actions.Clear",
     },
     placeholders: {
         baseUri: "Placeholders.BaseUri",
@@ -89,7 +107,12 @@ const Labels = {
         viewInstance: "Message.ViewInstance",
         editInstance: "Message.EditInstance",
         loading: "Message.Loading",
-        noUpcomingInstances: "Message.NoUpcomingInstances"
+        noUpcomingInstances: "Message.NoUpcomingInstances",
+        noAccountYet: "Message.NoAccountYet",
+        alreadyHaveAccount: "Message.AlreadyHaveAccount",
+        dinnerTimeHint: "Message.DinnerTimeHint",
+        notFoundDescription: "Message.NotFoundDescription",
+        noUsersFound: "Message.NoUsersFound",
     },
     headers: {
         unknown: "Headers.Unknown",
@@ -126,6 +149,9 @@ const Labels = {
     },
     descriptions: {
         eventCreator: "Descriptions.EventCreator",
+        loginSubtitle: "Descriptions.LoginSubtitle",
+        registerSubtitle: "Descriptions.RegisterSubtitle",
+        homeSubtitle: "Descriptions.HomeSubtitle",
         createFlow: {
             titleStep: "Descriptions.CreateFlow.TitleStep",
         }

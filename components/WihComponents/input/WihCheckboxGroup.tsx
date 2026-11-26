@@ -1,10 +1,11 @@
-import {StyleSheet, TouchableOpacity} from "react-native";
+import {Pressable, StyleSheet, View} from "react-native";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import WihView from "@/components/WihComponents/view/WihView";
 import {WihText} from "@/components/WihComponents/display/WihText";
 import {useTranslation} from "react-i18next";
 import React from "react";
 import {useWihValidationField, Validator} from "@/hooks/useWihValidation";
+import {WihMaterialIcon} from "@/components/WihComponents/icon/WihIcon";
 
 export type WihOption<T> = {
     value?: T;
@@ -23,15 +24,15 @@ export interface WihCheckboxGroupProps<T> {
 }
 
 export function WihCheckboxGroup<T>({
-                                        values = [],
-                                        name,
-                                        options,
-                                        direction = "column",
-                                        onChange,
-                                        validate,
-                                        validationErrorMessage,
-                                        validator,
-                                    }: WihCheckboxGroupProps<T>) {
+    values = [],
+    name,
+    options,
+    direction = "column",
+    onChange,
+    validate,
+    validationErrorMessage,
+    validator,
+}: WihCheckboxGroupProps<T>) {
     const theme = useWihTheme();
     const {t} = useTranslation();
 
@@ -56,50 +57,59 @@ export function WihCheckboxGroup<T>({
         return values.some(v => v === optionValue);
     };
 
+    const hasError = !!(validator?.hasValidationError(name) && validationErrorMessage);
+
     return (
-        <WihView>
-            <WihView style={[styles.container, {flexDirection: direction}]}>
+        <WihView transparent>
+            <WihView transparent style={[styles.container, {flexDirection: direction}]}>
                 {options.map((option, index) => {
                     const selected = isSelected(option.value);
                     return (
-                        <TouchableOpacity
+                        <Pressable
                             key={index}
                             onPress={() => handlePress(option.value)}
-                            style={[
+                            style={({pressed}) => [
                                 styles.option,
                                 {
                                     borderColor: selected ? theme.primary : theme.border,
-                                    backgroundColor: 'transparent',
+                                    backgroundColor: selected ? theme.primary : theme.inputBackground,
+                                    opacity: pressed ? 0.85 : 1,
                                 },
                             ]}
                         >
-                            <WihView style={styles.checkboxContainer}>
-                                <WihText
-                                    style={{
-                                        color: selected ? theme.primary : theme.text
-                                    }}
-                                >
-                                    {t(option.displayTextLabel)}
-                                </WihText>
-                            </WihView>
-                        </TouchableOpacity>
+                            <WihText
+                                style={[
+                                    styles.optionLabel,
+                                    {
+                                        color: selected ? theme.textInverse : theme.text,
+                                    }
+                                ]}
+                            >
+                                {t(option.displayTextLabel)}
+                            </WihText>
+                        </Pressable>
                     );
                 })}
             </WihView>
-            {
-                validator?.hasValidationError(name) && validationErrorMessage
-                && <WihText style={{color: theme.error, paddingTop: 10}}>{t(validationErrorMessage)}</WihText>
-            }
+            {hasError && (
+                <View style={styles.errorRow}>
+                    <WihMaterialIcon name="error-outline" size={15} color={theme.error} />
+                    <WihText style={[styles.errorText, {color: theme.error}]}>
+                        {t(validationErrorMessage!)}
+                    </WihText>
+                </View>
+            )}
         </WihView>
     );
 }
 
-const CIRCLE_SIZE = 36;
+const CIRCLE_SIZE = 38;
 
 const styles = StyleSheet.create({
     container: {
-        gap: 10,
+        gap: 8,
         flexWrap: "wrap",
+        justifyContent: "space-between",
     },
     option: {
         width: CIRCLE_SIZE,
@@ -107,10 +117,20 @@ const styles = StyleSheet.create({
         borderRadius: CIRCLE_SIZE / 2,
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: 2,
+        borderWidth: 1.5,
     },
-    checkboxContainer: {
+    optionLabel: {
+        fontSize: 13,
+        fontWeight: "600",
+    },
+    errorRow: {
+        flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center"
+        gap: 5,
+        marginTop: 8,
+    },
+    errorText: {
+        fontSize: 13,
+        lineHeight: 18,
     },
 });

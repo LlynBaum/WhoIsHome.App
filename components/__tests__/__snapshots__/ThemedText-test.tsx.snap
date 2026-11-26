@@ -5,11 +5,13 @@ exports[`renders correctly 1`] = `
   style={
     [
       {
-        "color": "#11181C",
+        "color": "#1A1C1E",
+        "fontSize": 15,
+        "lineHeight": 22,
       },
       {
         "fontSize": 12,
-      }
+      },
     ]
   }
 >

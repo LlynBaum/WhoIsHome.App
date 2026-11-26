@@ -1,18 +1,24 @@
 {
-  "OneTimeEvent": "single event",
-  "RepeatedEvent": "repeated event",
+  "OneTimeEvent": "Single event",
+  "RepeatedEvent": "Repeating event",
   "PresenceType": {
     "Unknown": "Unknown",
+    "Default": "At Home",
+    "AtHome": "At Home",
     "Late": "Late",
     "NotPresent": "Not Present"
   },
   "Titles": {
-    "Welcome": "Welcome",
-    "Login": "Sign In",
-    "Register": "Register",
+    "Welcome": "Who Is Home",
+    "Login": "Welcome Back",
+    "Register": "Create Account",
     "AppConfig": "App Configuration",
-    "EventCreator": "Event Creator",
+    "EventCreator": "New Event",
     "Summary": "Summary",
+    "MyEvents": "My Scheduled Events",
+    "UserEvents": "Scheduled Events",
+    "UpcomingInstances": "Upcoming Occurrences",
+    "NotFound": "Page Not Found",
     "CreateFlow": {
       "TitleStep": "Event Title",
       "DateStep": "Date and Time",
@@ -22,19 +28,28 @@
   "Sections": {
     "Today": "Today",
     "ThisWeek": "This Week",
-    "Other": "Other"
+    "Other": "Other",
+    "General": "Event Details",
+    "Schedule": "Date & Time",
+    "DinnerPresence": "Dinner & Presence"
   },
   "Labels": {
     "Date": "Date",
     "StartTime": "Start Time",
     "EndTime": "End Time",
-    "PresenceType": "Presence",
+    "PresenceType": "Dinner Presence",
     "DinnerTime": "Arrival Time",
     "StartDate": "Start Date",
     "EndDate": "End Date",
-    "Single": "Single",
+    "Single": "One-Time",
     "Repeating": "Repeating",
-    "Modified": "Modified"
+    "Modified": "Modified",
+    "Email": "Email Address",
+    "Password": "Password",
+    "UserName": "Username",
+    "EventType": "Frequency",
+    "Weekdays": "Repeat on Days",
+    "Optional": "Optional"
   },
   "Tabs": {
     "Home": "Home",
@@ -42,99 +57,110 @@
     "Profile": "Profile",
     "Login": "Sign In",
     "Register": "Register",
-    "Daily": "Daily",
-    "Weekly": "Weekly"
+    "Daily": "Today",
+    "Weekly": "This Week"
   },
   "Actions": {
     "Login": "Sign In",
     "Logout": "Log Out",
-    "Register": "Register",
-    "Save": "Save",
+    "Register": "Create Account",
+    "Save": "Save Changes",
     "Cancel": "Cancel",
     "Edit": "Edit",
     "Next": "Next",
     "Previous": "Previous",
     "Back": "Back",
     "Finish": "Finish",
-    "Create": "Create",
+    "Create": "Create Event",
     "Confirm": "Confirm",
     "Delete": "Delete",
-    "ViewGroup": "view group",
-    "EditGroup": "edit group",
-    "HideInstances": "Hide events",
-    "ViewInstances": "View events",
-    "Today": "Today"
+    "ViewGroup": "View repeating series",
+    "EditGroup": "Edit repeating series",
+    "HideInstances": "Hide upcoming dates",
+    "ViewInstances": "Show upcoming dates",
+    "Today": "Today",
+    "Retry": "Try Again",
+    "GoHome": "Back to Home",
+    "Clear": "Clear"
   },
   "Placeholders": {
     "BaseUri": "URL",
     "ApiKey": "API Key",
-    "Title": "Title",
-    "UserName": "username",
-    "Email": "email",
-    "Password": "password",
-    "SelectDate": "Select a date",
-    "SelectTime": "Select a time",
+    "Title": "e.g., Football Practice, Late Shift...",
+    "UserName": "Choose a username",
+    "Email": "name@example.com",
+    "Password": "Enter your password",
+    "SelectDate": "Select date",
+    "SelectTime": "Select time",
     "Picker": "Select"
   },
   "Toast": {
     "Success": {
-      "UpdateEvent" : "Event updated",
-      "EventCreated": "Event created"
+      "UpdateEvent": "Event updated successfully",
+      "EventCreated": "Event created successfully"
     },
-    "Error" : {
-      "UpdateEvent" : "Update Failed",
+    "Error": {
+      "UpdateEvent": "Failed to update event",
       "EventCreated": "Failed to create event",
-      "FixValidationError": "Not a valid input"
+      "FixValidationError": "Please check the highlighted fields"
     }
   },
   "Message": {
-    "ViewInstance": "You're seeing a single event.",
-    "EditInstance": "You're editing a single event.",
+    "ViewInstance": "You are viewing a single occurrence of a repeating event.",
+    "EditInstance": "You are editing a single occurrence of a repeating event.",
     "Loading": "Loading...",
-    "NoUpcomingInstances": "No upcoming events."
+    "NoUpcomingInstances": "No upcoming occurrences in this period.",
+    "NoAccountYet": "Don't have an account yet?",
+    "AlreadyHaveAccount": "Already have an account?",
+    "DinnerTimeHint": "Select 'Late' above to set a specific arrival time.",
+    "NotFoundDescription": "The screen you are looking for doesn't exist.",
+    "NoUsersFound": "No household members found."
   },
   "Headers": {
-    "Unknown": "Unknown",
-    "Editing": "Editing"
+    "Unknown": "Event",
+    "Editing": "Edit"
   },
   "Errors": {
-    "InvalidCredentials": "Invalid credentials, please try again.",
+    "InvalidCredentials": "Invalid email or password. Please try again.",
     "Header": "Error",
-    "Generic": "Oops, an unexpected Error occurred!",
-    "MissingEmail": "Email is required!",
-    "MissingPassword": "Password is required!",
-    "MissingUsername": "Username is required!",
-    "MissingBaseUri": "Base Url is required!",
-    "MissingApiKey": "Api Key is required!",
+    "Generic": "Something went wrong. Please try again.",
+    "MissingEmail": "Please enter your email address.",
+    "MissingPassword": "Please enter your password.",
+    "MissingUsername": "Please enter a username.",
+    "MissingBaseUri": "Base URL is required!",
+    "MissingApiKey": "API Key is required!",
     "Validation": {
-      "Title": "Title must be between 1 - 50 characters.",
-      "StartTime": "Starte time is required.",
+      "Title": "Title must be between 1 and 50 characters.",
+      "StartTime": "Start time is required.",
       "EndTime": "End time must be after start time.",
       "Date": "Date is required.",
       "StartDate": "Start date is required.",
-      "EndDate": "End date must be after end date.",
-      "Weekdays": "At least one Weekday is required.",
+      "EndDate": "End date must be on or after start date.",
+      "Weekdays": "Please select at least one weekday.",
       "PresenceType": {
-        "Late": "Time is required when Late.",
-        "Other": "You can not select a time presence type is not Late."
+        "Late": "Arrival time is required when status is 'Late'.",
+        "Other": "Arrival time can only be set when status is 'Late'."
       },
-      "DinnerTime": "Dinner time is required.",
+      "DinnerTime": "Arrival time is required.",
       "FirstOccurrence": "First occurrence is required."
     },
-    "NoEvents" : "This user currently has no events."
+    "NoEvents": "No scheduled events yet."
   },
   "DailyOverviewCard": {
-    "UnknownTime": "Unknown"
+    "UnknownTime": "On time"
   },
   "Descriptions": {
-    "EventCreator": "Here you can create new events",
+    "EventCreator": "Schedule when you're away or arriving late for dinner.",
+    "LoginSubtitle": "Sign in to see who is home for dinner today.",
+    "RegisterSubtitle": "Join your household to share your schedule.",
+    "HomeSubtitle": "Household presence & dinner overview",
     "CreateFlow": {
       "TitleStep": "Give your new event a Title."
     }
   },
   "Dialog": {
     "DeleteTitle": "Delete Event?",
-    "DeleteMessage": "Do you really want to delete this event?"
+    "DeleteMessage": "Are you sure you want to delete this event? This action cannot be undone."
   },
   "Weekdays": {
     "ShortByNumber": {

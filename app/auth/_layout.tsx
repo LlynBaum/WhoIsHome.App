@@ -1,18 +1,15 @@
-import {IonIcon, WihMaterialIcon} from '@/components/WihComponents/icon/WihIcon';
+import {IonIcon} from '@/components/WihComponents/icon/WihIcon';
 import {useRouter, Tabs} from "expo-router";
 import React, {useEffect} from "react";
 import {useSession} from "@/components/appContexts/AuthContext";
 import {useTranslation} from "react-i18next";
 import Labels from "@/constants/locales/Labels";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
-import {WihLoading} from "@/components/WihComponents/feedback/WihLoading";
+import {WihLoadingView} from "@/components/WihComponents/feedback/WihLoading";
 
 const TabIconProps = {
-    size: 28,
-    style: {
-        marginBottom: -3
-    }
-}
+    size: 24,
+};
 
 const AuthLayout = () => {
     const {t} = useTranslation();
@@ -27,22 +24,34 @@ const AuthLayout = () => {
     }, [session]);
 
     if (isSessionLoading) {
-        return <WihLoading />
+        return <WihLoadingView />;
     }
 
     return (
         <Tabs
             screenOptions={{
                 tabBarActiveTintColor: theme.tint,
+                tabBarInactiveTintColor: theme.icon,
                 headerShown: false,
-                tabBarStyle: {backgroundColor: theme.background}
-            }}>
+                tabBarStyle: {
+                    backgroundColor: theme.surface,
+                    borderTopColor: theme.borderSubtle,
+                    height: 60,
+                    paddingBottom: 8,
+                    paddingTop: 6,
+                },
+                tabBarLabelStyle: {
+                    fontSize: 12,
+                    fontWeight: "600",
+                }
+            }}
+        >
             <Tabs.Screen
                 name="login"
                 options={{
                     title: t(Labels.tabs.login),
                     tabBarIcon: ({color, focused}) => (
-                        <IonIcon name={focused ? 'home' : 'home-outline'} color={color} {...TabIconProps} />
+                        <IonIcon name={focused ? 'log-in' : 'log-in-outline'} color={color} {...TabIconProps} />
                     )
                 }}
             />
@@ -51,8 +60,7 @@ const AuthLayout = () => {
                 options={{
                     title: t(Labels.tabs.register),
                     tabBarIcon: ({color, focused}) => (
-                        <WihMaterialIcon name={focused ? 'add-circle' : 'add-circle-outline'}
-                                         color={color} {...TabIconProps} />
+                        <IonIcon name={focused ? 'person-add' : 'person-add-outline'} color={color} {...TabIconProps} />
                     )
                 }}
             />
