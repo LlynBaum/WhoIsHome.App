@@ -1,12 +1,13 @@
 import type { ExpoConfig } from '@expo/config';
 
 const semverToCode = (v: string) => {
-    const [maj, min] = v.split('.').map(n => parseInt(n || '0', 10));
-    return maj * 1000 + min;
+    const [maj, min, patch] = v.split('.').map(n => parseInt(n || '0', 10));
+    const computed = (maj || 0) * 10000 + (min || 0) * 100 + (patch || 0);
+    return computed > 0 ? computed : 1;
 };
 
 export default ({ config }: { config: ExpoConfig }) => {
-    const raw = process.env.APP_VERSION || process.env.GITHUB_REF_NAME || '0.0';
+    const raw = process.env.APP_VERSION || process.env.GITHUB_REF_NAME || '1.0.0';
     const version = raw.replace(/^v/i, '');
     const code = process.env.ANDROID_VERSION_CODE
         ? parseInt(process.env.ANDROID_VERSION_CODE, 10)
