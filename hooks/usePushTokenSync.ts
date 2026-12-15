@@ -16,7 +16,8 @@ export function usePushTokenSync() {
 
             const response = await pushTokenApi({
                 token: pushToken,
-                languageCode: languageCode
+                languageCode: languageCode,
+                enable: true,
             });
 
             if (typeof response === 'string') {

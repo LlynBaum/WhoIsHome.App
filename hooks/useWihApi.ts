@@ -1,3 +1,4 @@
+import {useCallback, useRef} from "react";
 import {useApiConfig} from "@/hooks/useApiConfig";
 import {useSession} from "@/components/appContexts/AuthContext";
 import {Tokens} from "@/constants/WihTypes/Auth";
@@ -5,6 +6,7 @@ import {WihResponse} from "@/helper/fetch/WihResponse";
 import {WihFetchBuilder} from "@/helper/fetch/WihFetchBuilder";
 import {WihLogger} from "@/helper/WihLogger";
 import {WihContentTypes} from "@/helper/fetch/WihContentTypes";
+import {getCurrentTokens, isTokenStoreInitialized} from "@/helper/sessionHelper";
 
 export interface WihFetchProps {
     endpoint: string;
@@ -20,16 +22,24 @@ const useWihApi = <TBody = unknown, TResponse = unknown, TQuery extends QueryPar
 ): (body?: TBody, queryParams?: TQuery) => Promise<WihResponse<TResponse> | string> => {
 
     const config = useApiConfig();
-    const { session, onNewSession, signOut } = useSession();
+    const { session, onNewSession, invalidateSession } = useSession();
 
-    function onNewTokens(tokens: Tokens | undefined | null) {
+    const sessionRef = useRef(session);
+    sessionRef.current = session;
+
+    const invalidateSessionRef = useRef(invalidateSession);
+    invalidateSessionRef.current = invalidateSession;
+
+    const onNewTokens = useCallback((tokens: Tokens | undefined | null) => {
         if (tokens) {
             onNewSession(tokens);
         }
-    }
+    }, [onNewSession]);
 
-    return async (body?: TBody, queryParams?: TQuery): Promise<WihResponse<TResponse> | string> => {
-        if (!session?.jwtToken || !session?.refreshToken) {
+    return useCallback(async (body?: TBody, queryParams?: TQuery): Promise<WihResponse<TResponse> | string> => {
+        const activeSession = isTokenStoreInitialized() ? getCurrentTokens() : sessionRef.current;
+
+        if (!activeSession?.jwtToken || !activeSession?.refreshToken) {
             const error = `Skip Request ${props.endpoint} due to missing session!`;
             WihLogger.warn("useWihApi", error);
             return error;
@@ -44,7 +54,7 @@ const useWihApi = <TBody = unknown, TResponse = unknown, TQuery extends QueryPar
         // Create the final endpoint string with query params
         const fullEndpoint = buildEndpointWithQuery(props.endpoint, queryParams);
 
-        const response = await new WihFetchBuilder(config, session)
+        const response = await new WihFetchBuilder(config, activeSession)
             .setEndpoint(fullEndpoint)
             .setMethod(props.method)
             .setVersion(props.version)
@@ -54,11 +64,11 @@ const useWihApi = <TBody = unknown, TResponse = unknown, TQuery extends QueryPar
             .fetch<TResponse>();
 
         if (response.refreshFailed) {
-            signOut(); // TODO: try remove this, and make it over layouts, and hopefully less flaky
+            invalidateSessionRef.current();
         }
 
         return response;
-    };
+    }, [config, props.endpoint, props.method, props.version, props.contentType, onNewTokens]);
 };
 
 function buildEndpointWithQuery(endpoint: string, params?: QueryParams): string {

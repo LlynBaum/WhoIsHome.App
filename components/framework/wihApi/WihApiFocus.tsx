@@ -1,9 +1,8 @@
-import {ReactNode, useCallback, useEffect, useState} from "react";
+import {ReactNode, useCallback, useRef, useState} from "react";
 import useWihApi, {QueryParams, WihFetchProps} from "@/hooks/useWihApi";
 import {useFocusEffect} from "expo-router";
 import {WihErrorView} from "@/components/WihComponents/feedback/WihErrorView";
 import {WihLoadingView} from "@/components/WihComponents/feedback/WihLoading";
-import {WihLogger} from "@/helper/WihLogger";
 
 export interface WihApiFocusComponentParams<T, TQuery extends QueryParams = QueryParams> {
     response: T;
@@ -19,8 +18,8 @@ export interface UseWihApiFocusProps<TQuery extends QueryParams> extends WihFetc
     defaultQueryParams?: TQuery;
 }
 
-export function WihApiFocus<TResponse, TQuery extends QueryParams = QueryParams>({endpoint, method, version, Component} : WihApiFocusProps<TResponse, TQuery>) {
-    const {data, error, isLoading, refresh} = useWihApiFocus<TResponse, TQuery>({endpoint, method, version});
+export function WihApiFocus<TResponse, TQuery extends QueryParams = QueryParams>({endpoint, method, version, contentType, defaultQueryParams, Component} : WihApiFocusProps<TResponse, TQuery>) {
+    const {data, error, isLoading, refresh} = useWihApiFocus<TResponse, TQuery>({endpoint, method, version, contentType, defaultQueryParams});
 
     if(isLoading) {
         return <WihLoadingView />;
@@ -42,12 +41,15 @@ export default function useWihApiFocus<TResponse, TQuery extends QueryParams = Q
     const [error, setError] = useState<string | Error | undefined | null>();
     const [isLoading, setIsLoading] = useState(true);
 
+    const defaultQueryParamsRef = useRef(props.defaultQueryParams);
+    defaultQueryParamsRef.current = props.defaultQueryParams;
+
     const callApi = useWihApi<never, TResponse, TQuery>(props);
 
     const call = useCallback((queryParams?: TQuery) => {
         setIsLoading(true);
 
-        callApi(undefined, queryParams ?? props.defaultQueryParams).then(response => {
+        callApi(undefined, queryParams ?? defaultQueryParamsRef.current).then(response => {
             setError(null);
             setData(null);
             if(typeof response === "string"){
@@ -62,7 +64,7 @@ export default function useWihApiFocus<TResponse, TQuery extends QueryParams = Q
 
             setIsLoading(false);
         });
-    }, [props.endpoint]);
+    }, [callApi]);
 
     useFocusEffect(useCallback(() => call(), [call]));
 

@@ -38,7 +38,11 @@ export function WihUserProvider({children}: PropsWithChildren) {
 
     useEffect(() => {
         if (isSessionLoading) return;
-        if(!isSignedIn) return;
+        if (!isSignedIn) {
+            setUser(null);
+            setIsLoading(true);
+            return;
+        }
 
         setIsLoading(true);
         getUser()
@@ -46,7 +50,7 @@ export function WihUserProvider({children}: PropsWithChildren) {
                 setUser(handleResponse(u));
                 setIsLoading(false);
             });
-    }, [isSessionLoading, isSignedIn]);
+    }, [isSessionLoading, isSignedIn, getUser]);
 
     return (
         <WihUserContext.Provider value={{

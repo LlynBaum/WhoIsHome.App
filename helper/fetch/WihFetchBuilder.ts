@@ -4,6 +4,7 @@ import {refreshJwtToken} from "@/helper/fetch/RefreshJwtToken";
 import {WihResponse} from "@/helper/fetch/WihResponse";
 import {WihLogger} from "@/helper/WihLogger";
 import {WihContentTypes} from "@/helper/fetch/WihContentTypes";
+import {getCurrentTokens, isInvalidSession} from "@/helper/sessionHelper";
 
 export type WihApiMethods = "GET" | "POST" | "DELETE" | "PATCH";
 export type OnNewTokenCallback = (tokens: (Tokens | undefined | null)) => void;
@@ -66,16 +67,20 @@ export class WihFetchBuilder {
     }
 
     private buildHeaders() {
-        this.headers.append("Content-Type", this.contentType);
+        this.headers.set("Content-Type", this.contentType);
 
         if(this.config.apikey){
-            this.headers.append("X-API-KEY", this.config.apikey);
+            this.headers.set("X-API-KEY", this.config.apikey);
         } else {
             WihLogger.warn(WihFetchBuilder.name, `Attempting a request without a API Key! ${this.config.apikey}`);
         }
 
         if (this.tokens) {
-            this.headers.append("Authorization", `Bearer ${this.tokens.jwtToken}`);
+            const latestTokens = getCurrentTokens();
+            if (latestTokens && !isInvalidSession(latestTokens)) {
+                this.tokens = latestTokens;
+            }
+            this.headers.set("Authorization", `Bearer ${this.tokens.jwtToken}`);
         }
     }
 
@@ -115,15 +120,17 @@ export class WihFetchBuilder {
     }
 
     private async refresh<T>(origin: string): Promise<WihResponse<T>> {
-        const newTokens = await refreshJwtToken(this.tokens?.refreshToken!, this.config, this.onNewTokens);
-        if (typeof newTokens === "string") {
-            WihLogger.info(WihFetchBuilder.name, `Refresh failed! | Message: ${newTokens}`);
-            return WihResponse.fail<T>(origin, `Refresh token expired, re-authentication required. | Message ${newTokens}`, 401, true);
+        const result = await refreshJwtToken(this.tokens?.refreshToken!, this.config, this.onNewTokens);
+        if (!result.ok) {
+            WihLogger.info(WihFetchBuilder.name, `Refresh failed! | Message: ${result.message}`);
+            if (result.isAuthFailure) {
+                return WihResponse.fail<T>(origin, `Refresh token expired, re-authentication required. | Message ${result.message}`, 401, true);
+            }
+            return WihResponse.fail<T>(origin, `Temporary failure refreshing token. | Message ${result.message}`, -1, false);
         }
 
-        this.tokens = newTokens;
-        this.headers.delete("Authorization");
-        this.headers.append("Authorization", `Bearer ${this.tokens.jwtToken}`);
+        this.tokens = result.tokens;
+        this.headers.set("Authorization", `Bearer ${this.tokens.jwtToken}`);
         return this.retry<T>(origin);
     }
 

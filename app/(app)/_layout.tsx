@@ -13,29 +13,35 @@ const AppLayout = () => {
     const router = useRouter();
     const theme = useWihTheme();
 
-    const {session, isSessionLoading} = useSession();
+    const {session, isSessionLoading, isSignedIn} = useSession();
     const {isUserLoading} = useWihUser();
 
     useEffect(() => {
         if (!isSessionLoading && isInvalidSession(session)) {
             router.replace("/auth/login");
         }
-    }, [session, isSessionLoading]);
+    }, [session, isSessionLoading, router]);
 
     const {syncPushToken} = usePushTokenSync();
     useEffect(() => {
-        if(isSessionLoading){
+        if (isSessionLoading || !isSignedIn) {
             return;
         }
 
+        let cancelled = false;
+
         const registerAndSync = async () => {
             const token = await registerForPushNotificationsAsync();
-            if (token) {
+            if (token && !cancelled) {
                 await syncPushToken(token);
             }
         };
         registerAndSync();
-    }, [isSessionLoading]);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isSessionLoading, isSignedIn, syncPushToken]);
 
     if (isSessionLoading || isUserLoading) {
         return <WihLoadingView />
