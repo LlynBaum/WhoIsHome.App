@@ -4,11 +4,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import React, {useEffect} from 'react';
 import 'react-native-reanimated';
 import i18n from "@/helper/i18n"
-import {useColorScheme} from 'react-native';
 import {SessionProvider} from '@/components/appContexts/AuthContext';
 import {I18nextProvider} from "react-i18next";
-import {WihThemeProvider} from "@/components/appContexts/WihThemeProvider";
-import {Colors} from "@/constants/Colors";
+import {useWihTheme, WihThemeProvider} from "@/components/appContexts/WihThemeProvider";
+import {useWihSettings, WihSettingsProvider} from "@/components/appContexts/WihSettingsContext";
 import {WihLoading} from "@/components/WihComponents/feedback/WihLoading";
 import {StatusBar} from "expo-status-bar";
 import * as Sentry from '@sentry/react-native';
@@ -29,9 +28,44 @@ Sentry.init({
     debug: __DEV__
 });
 
-const RootLayout = () => {
-    const colorScheme = useColorScheme();
+const ThemedAppShell = () => {
+    const {resolvedColorScheme} = useWihSettings();
 
+    return (
+        <WihThemeProvider colorScheme={resolvedColorScheme}>
+            <WihUserProvider>
+                <RootNavigator />
+            </WihUserProvider>
+        </WihThemeProvider>
+    );
+};
+
+const RootNavigator = () => {
+    const theme = useWihTheme();
+    const {resolvedColorScheme} = useWihSettings();
+
+    const screenOptions = {
+        contentStyle: {
+            backgroundColor: theme.background
+        }
+    };
+
+    return (
+        <>
+            <StatusBar
+                style={resolvedColorScheme === 'dark' ? 'light' : 'dark'}
+                backgroundColor={theme.background}
+            />
+            <Stack screenOptions={screenOptions}>
+                <Stack.Screen name="(app)" options={{headerShown: false}}/>
+                <Stack.Screen name="auth" options={{headerShown: false}}/>
+                <Stack.Screen name="+not-found"/>
+            </Stack>
+        </>
+    );
+};
+
+const RootLayout = () => {
     const [loaded] = useFonts({
         Roboto: require('../assets/fonts/Roboto-Black.ttf'),
     });
@@ -54,31 +88,15 @@ const RootLayout = () => {
         return <WihLoading/>;
     }
 
-    const screenOptions = {
-        contentStyle: {
-            backgroundColor: Colors[colorScheme ?? "light"].background
-        }
-    };
-
     // TODO: use <Stack.Protected /> component. See https://docs.expo.dev/router/advanced/authentication/
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
             <I18nextProvider i18n={i18n}>
-                <WihThemeProvider>
-                    <SessionProvider>
-                        <WihUserProvider>
-                            <StatusBar
-                                style={colorScheme === 'dark' ? 'light' : 'dark'}
-                                backgroundColor={Colors[colorScheme ?? "light"].background}
-                            />
-                            <Stack screenOptions={screenOptions}>
-                                <Stack.Screen name="(app)" options={{headerShown: false}}/>
-                                <Stack.Screen name="auth" options={{headerShown: false}}/>
-                                <Stack.Screen name="+not-found"/>
-                            </Stack>
-                        </WihUserProvider>
-                    </SessionProvider>
-                </WihThemeProvider>
+                <SessionProvider>
+                    <WihSettingsProvider>
+                        <ThemedAppShell />
+                    </WihSettingsProvider>
+                </SessionProvider>
             </I18nextProvider>
         </GestureHandlerRootView>
     );

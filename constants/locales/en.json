@@ -19,6 +19,7 @@
     "UserEvents": "Scheduled Events",
     "UpcomingInstances": "Upcoming Occurrences",
     "NotFound": "Page Not Found",
+    "Settings": "Settings",
     "CreateFlow": {
       "TitleStep": "Event Title",
       "DateStep": "Date and Time",
@@ -161,6 +162,24 @@
   "Dialog": {
     "DeleteTitle": "Delete Event?",
     "DeleteMessage": "Are you sure you want to delete this event? This action cannot be undone."
+  },
+  "Settings": {
+    "Appearance": "Appearance",
+    "AppearanceDescription": "Choose how WhoIsHome looks on this device.",
+    "ThemeSystem": "System",
+    "ThemeLight": "Light",
+    "ThemeDark": "Dark",
+    "Language": "Language",
+    "LanguageDescription": "Used for the app interface and push notifications.",
+    "LanguageSystem": "System",
+    "LanguageEn": "English",
+    "LanguageDe": "Deutsch",
+    "Notifications": "Notifications",
+    "PushNotifications": "Push Notifications",
+    "PushNotificationsDescription": "Receive updates when household events change. Synced with your account.",
+    "PushEnablePermissionError": "Could not enable notifications. Please allow notification permissions on a physical device.",
+    "PushSyncError": "Failed to sync notification settings with the server.",
+    "LanguageSyncError": "Language updated on this device, but failed to sync push language with the server."
   },
   "Weekdays": {
     "ShortByNumber": {

@@ -6,14 +6,15 @@ import {isInvalidSession} from "@/helper/sessionHelper";
 import {WihLoadingView} from "@/components/WihComponents/feedback/WihLoading";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import {useWihUser} from "@/components/appContexts/WihUserContext";
-import {registerForPushNotificationsAsync} from "@/helper/WihPushNotification";
-import {usePushTokenSync} from "@/hooks/usePushTokenSync";
+import {useTranslation} from "react-i18next";
+import Labels from "@/constants/locales/Labels";
 
 const AppLayout = () => {
     const router = useRouter();
     const theme = useWihTheme();
+    const {t} = useTranslation();
 
-    const {session, isSessionLoading, isSignedIn} = useSession();
+    const {session, isSessionLoading} = useSession();
     const {isUserLoading} = useWihUser();
 
     useEffect(() => {
@@ -21,27 +22,6 @@ const AppLayout = () => {
             router.replace("/auth/login");
         }
     }, [session, isSessionLoading, router]);
-
-    const {syncPushToken} = usePushTokenSync();
-    useEffect(() => {
-        if (isSessionLoading || !isSignedIn) {
-            return;
-        }
-
-        let cancelled = false;
-
-        const registerAndSync = async () => {
-            const token = await registerForPushNotificationsAsync();
-            if (token && !cancelled) {
-                await syncPushToken(token);
-            }
-        };
-        registerAndSync();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [isSessionLoading, isSignedIn, syncPushToken]);
 
     if (isSessionLoading || isUserLoading) {
         return <WihLoadingView />
@@ -57,6 +37,15 @@ const AppLayout = () => {
         <Stack screenOptions={screenOptions}>
             <Stack.Screen name="(tabs)" options={{headerShown: false}}/>
             <Stack.Screen name="user/[id]" options={{presentation: "modal", title: "Unknown", headerStyle: {backgroundColor: theme.background}, headerTintColor: theme.text}} />
+            <Stack.Screen
+                name="settings"
+                options={{
+                    title: t(Labels.titles.settings),
+                    headerStyle: {backgroundColor: theme.surface},
+                    headerTintColor: theme.text,
+                    headerShadowVisible: false,
+                }}
+            />
             <Stack.Screen name="event" options={{headerShown: false}}/>
         </Stack>
     );

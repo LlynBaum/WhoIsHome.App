@@ -162,7 +162,7 @@ async function sendDisablePushUpRequest(
     return await new WihFetchBuilder(config, tokens)
         .setEndpoint(Endpoints.pushUp)
         .setMethod("POST")
-        .setBody({token: null, enable: false})
+        .setBody({token: null})
         .addNewTokenListener(onNewTokens)
         .fetch<{}>();
 }

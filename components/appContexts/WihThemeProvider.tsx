@@ -4,18 +4,21 @@ import {useColorScheme} from "react-native";
 
 const WihThemeContext = createContext<ColorsType>(Colors.light);
 
-export function WihThemeProvider({children}: PropsWithChildren) {
-    const colorScheme = useColorScheme();
+type WihThemeProviderProps = PropsWithChildren<{
+    colorScheme?: "light" | "dark";
+}>;
 
-    const colors = colorScheme
-        ? Colors[colorScheme]
-        : Colors.light;
+export function WihThemeProvider({children, colorScheme}: WihThemeProviderProps) {
+    const systemColorScheme = useColorScheme();
+    const resolvedScheme = colorScheme ?? (systemColorScheme === "dark" ? "dark" : "light");
+
+    const colors = Colors[resolvedScheme];
 
     return (
         <WihThemeContext.Provider value={colors}>
             {children}
         </WihThemeContext.Provider>
-    )
+    );
 }
 
 export function useWihTheme() {

@@ -19,6 +19,7 @@
     "UserEvents": "Geplante Events",
     "UpcomingInstances": "Bevorstehende Termine",
     "NotFound": "Seite nicht gefunden",
+    "Settings": "Einstellungen",
     "CreateFlow": {
       "TitleStep": "Name des Events",
       "DateStep": "Datum und Zeit",
@@ -161,6 +162,24 @@
   "Dialog": {
     "DeleteTitle": "Event löschen?",
     "DeleteMessage": "Möchtest du dieses Event wirklich löschen? Dies kann nicht rückgängig gemacht werden."
+  },
+  "Settings": {
+    "Appearance": "Darstellung",
+    "AppearanceDescription": "Wähle das Erscheinungsbild auf diesem Gerät.",
+    "ThemeSystem": "System",
+    "ThemeLight": "Hell",
+    "ThemeDark": "Dunkel",
+    "Language": "Sprache",
+    "LanguageDescription": "Wird für die App und Push-Benachrichtigungen verwendet.",
+    "LanguageSystem": "System",
+    "LanguageEn": "English",
+    "LanguageDe": "Deutsch",
+    "Notifications": "Benachrichtigungen",
+    "PushNotifications": "Push-Benachrichtigungen",
+    "PushNotificationsDescription": "Erhalte Updates bei Änderungen im Haushalt. Wird mit deinem Konto synchronisiert.",
+    "PushEnablePermissionError": "Benachrichtigungen konnten nicht aktiviert werden. Bitte erlaube Benachrichtigungen auf einem physischen Gerät.",
+    "PushSyncError": "Benachrichtigungseinstellungen konnten nicht mit dem Server synchronisiert werden.",
+    "LanguageSyncError": "Sprache lokal geändert, aber Push-Sprache konnte nicht mit dem Server synchronisiert werden."
   },
   "Weekdays": {
     "ShortByNumber": {

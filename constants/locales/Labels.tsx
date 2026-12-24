@@ -17,6 +17,7 @@ const Labels = {
         userEvents: "Titles.UserEvents",
         upcomingInstances: "Titles.UpcomingInstances",
         notFound: "Titles.NotFound",
+        settings: "Titles.Settings",
         createFlow: {
             titleStep: "Titles.CreateFlow.TitleStep",
             dateStep: "Titles.CreateFlow.DateStep",
@@ -159,6 +160,24 @@ const Labels = {
     dialog: {
         deleteTitle: "Dialog.DeleteTitle",
         deleteMessage: "Dialog.DeleteMessage"
+    },
+    settings: {
+        appearance: "Settings.Appearance",
+        appearanceDescription: "Settings.AppearanceDescription",
+        themeSystem: "Settings.ThemeSystem",
+        themeLight: "Settings.ThemeLight",
+        themeDark: "Settings.ThemeDark",
+        language: "Settings.Language",
+        languageDescription: "Settings.LanguageDescription",
+        languageSystem: "Settings.LanguageSystem",
+        languageEn: "Settings.LanguageEn",
+        languageDe: "Settings.LanguageDe",
+        notifications: "Settings.Notifications",
+        pushNotifications: "Settings.PushNotifications",
+        pushNotificationsDescription: "Settings.PushNotificationsDescription",
+        pushEnablePermissionError: "Settings.PushEnablePermissionError",
+        pushSyncError: "Settings.PushSyncError",
+        languageSyncError: "Settings.LanguageSyncError",
     },
     weekdays: {
         shortByNumber: [

@@ -1,6 +1,6 @@
 import {useSession} from "@/components/appContexts/AuthContext";
 import {WihAvatar} from "@/components/WihComponents/icon/WihAvatar";
-import {WihButton} from "@/components/WihComponents/input/WihButton";
+import {WihButton, WihIconButton} from "@/components/WihComponents/input/WihButton";
 import {WihSectionTitle, WihText, WihTitle} from "@/components/WihComponents/display/WihText";
 import WihView from "@/components/WihComponents/view/WihView";
 import {StyleSheet, View} from 'react-native';
@@ -14,6 +14,7 @@ import {WihApiFocus, WihApiFocusComponentParams} from "@/components/framework/wi
 import {Endpoints} from "@/constants/endpoints";
 import {useWihTheme} from "@/components/appContexts/WihThemeProvider";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {Href, useRouter} from "expo-router";
 
 const Profile = ({response, refresh}: WihApiFocusComponentParams<UserOverviewDto>) => {
     const {t} = useTranslation();
@@ -21,6 +22,7 @@ const Profile = ({response, refresh}: WihApiFocusComponentParams<UserOverviewDto
     const {user} = useWihUser();
     const theme = useWihTheme();
     const insets = useSafeAreaInsets();
+    const router = useRouter();
 
     const userOverview = new UserOverview(response);
     const userName = user?.userName ?? "";
@@ -35,7 +37,14 @@ const Profile = ({response, refresh}: WihApiFocusComponentParams<UserOverviewDto
                     {paddingTop: Math.max(insets.top + 12, 24)}
                 ]}
             >
-                <WihTitle style={styles.pageTitle}>{t(Labels.tabs.profile)}</WihTitle>
+                <View style={styles.headerRow}>
+                    <WihTitle style={styles.pageTitle}>{t(Labels.tabs.profile)}</WihTitle>
+                    <WihIconButton
+                        name="settings"
+                        size={22}
+                        onPress={() => router.push("/(app)/settings" as Href)}
+                    />
+                </View>
 
                 <WihView
                     style={[
@@ -88,6 +97,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingBottom: 40,
         gap: 20,
+    },
+    headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
     },
     pageTitle: {
         fontSize: 28,
