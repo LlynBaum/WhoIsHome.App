@@ -13,6 +13,7 @@ export type PushUpSettingsPayload = {
 export type PushUpSettingsResponse = {
     enabled: boolean;
     languageCode: string | null;
+    isConfigured?: boolean;
 };
 
 export function usePushTokenSync() {

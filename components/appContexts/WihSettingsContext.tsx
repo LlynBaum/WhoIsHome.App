@@ -143,24 +143,33 @@ export function WihSettingsProvider({children}: PropsWithChildren) {
                 const serverSettings = await getPushSettings();
                 if (cancelled) return;
 
-                const enabledOnServer = serverSettings?.enabled ?? false;
-                setPushEnabledState(enabledOnServer);
-                pushEnabledRef.current = enabledOnServer;
-                setIsPushLoading(false);
-
-                if (enabledOnServer) {
-                    const token = await registerForPushNotificationsAsync();
-                    if (cancelled) return;
-
-                    if (token) {
-                        pushTokenRef.current = token;
-                        await syncPushSettings({
-                            token,
-                            languageCode: resolvedLanguageRef.current,
-                            enable: true,
-                        });
-                    }
+                const explicitlyDisabled = serverSettings?.isConfigured === true && !serverSettings.enabled;
+                if (explicitlyDisabled) {
+                    setPushEnabledState(false);
+                    pushEnabledRef.current = false;
+                    return;
                 }
+
+                // Default to enabling push notifications unless permission wasn't granted
+                const token = await registerForPushNotificationsAsync();
+                if (cancelled) return;
+
+                if (!token) {
+                    setPushEnabledState(false);
+                    pushEnabledRef.current = false;
+                    return;
+                }
+
+                pushTokenRef.current = token;
+                const synced = await syncPushSettings({
+                    token,
+                    languageCode: resolvedLanguageRef.current,
+                    enable: true,
+                });
+                if (cancelled) return;
+
+                setPushEnabledState(synced);
+                pushEnabledRef.current = synced;
             } finally {
                 if (!cancelled) {
                     setIsPushLoading(false);
