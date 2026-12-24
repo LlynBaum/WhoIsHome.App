@@ -114,7 +114,8 @@ function EventGroupEdit({response} : WihApiFocusComponentParams<EventGroupModel>
                     <WihDateInput
                         value={state.data.endDate === undefined ? event.endDate : dateStringToDate(state.data.endDate)}
                         name="endDate"
-                        label={`${t(Labels.labels.endDate)} (${t(Labels.labels.optional)})`}
+                        label={t(Labels.labels.endDate)}
+                        optional
                         clearable
                         onChange={d => dispatch({endDate: d && formatDate(d)})}
                         validate={date => !date || !effectiveStartDate || date >= effectiveStartDate}
@@ -156,7 +157,8 @@ function EventGroupEdit({response} : WihApiFocusComponentParams<EventGroupModel>
                     <WihTimeInput
                         value={state.data.endTime === undefined ? event.endTime : timeStringToDate(state.data.endTime)}
                         name="endTime"
-                        label={`${t(Labels.labels.endTime)} (${t(Labels.labels.optional)})`}
+                        label={t(Labels.labels.endTime)}
+                        optional
                         clearable
                         onChange={et => dispatch({endTime: et && formatTime(et)})}
                         validate={time => !time || !effectiveStartTime || time > effectiveStartTime}
@@ -205,7 +207,7 @@ function EventGroupEdit({response} : WihApiFocusComponentParams<EventGroupModel>
 const styles = StyleSheet.create({
     rowInputs: {
         flexDirection: "row",
-        flexWrap: "wrap",
+        alignItems: "flex-start",
         gap: 12,
     },
     weekdaysBlock: {

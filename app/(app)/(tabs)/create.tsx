@@ -218,7 +218,8 @@ const Create = () => {
                                     <WihDateInput
                                         value={newEvent.endDate}
                                         name="endDate"
-                                        label={`${t(Labels.labels.endDate)} (${t(Labels.labels.optional)})`}
+                                        label={t(Labels.labels.endDate)}
+                                        optional
                                         clearable
                                         onChange={d => updateEvent({endDate: d})}
                                         validate={validateEndDate}
@@ -261,7 +262,8 @@ const Create = () => {
                                 <WihTimeInput
                                     value={newEvent.endTime}
                                     name="endTime"
-                                    label={`${t(Labels.labels.endTime)} (${t(Labels.labels.optional)})`}
+                                    label={t(Labels.labels.endTime)}
+                                    optional
                                     clearable
                                     onChange={et => updateEvent({endTime: et})}
                                     validate={time => !time || !newEvent.startTime || time > newEvent.startTime}
@@ -368,7 +370,7 @@ const styles = StyleSheet.create({
     },
     rowInputs: {
         flexDirection: "row",
-        flexWrap: "wrap",
+        alignItems: "flex-start",
         gap: 12,
     },
     weekdaysBlock: {

@@ -134,7 +134,8 @@ function EventInstanceEdit({response} : WihApiFocusComponentParams<EventInstance
                     <WihTimeInput
                         value={state.data.endTime === undefined ? event.endTime : timeStringToDate(state.data.endTime)}
                         name="endTime"
-                        label={`${t(Labels.labels.endTime)} (${t(Labels.labels.optional)})`}
+                        label={t(Labels.labels.endTime)}
+                        optional
                         clearable
                         onChange={et => dispatch({endTime: et && formatTime(et)})}
                         validate={time => !time || !effectiveStartTime || time > effectiveStartTime}
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     },
     rowInputs: {
         flexDirection: "row",
-        flexWrap: "wrap",
+        alignItems: "flex-start",
         gap: 12,
     },
     fieldLabel: {

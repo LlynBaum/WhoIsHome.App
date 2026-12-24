@@ -13,6 +13,7 @@ export interface WihTimeInputProps {
     value?: Date | null;
     name: string;
     label?: string;
+    optional?: boolean;
     clearable?: boolean;
     onChange: (date: Date | undefined) => void;
     disabled?: boolean;
@@ -25,6 +26,7 @@ export const WihTimeInput = ({
     value,
     name,
     label,
+    optional = false,
     clearable = false,
     onChange,
     validate,
@@ -63,7 +65,7 @@ export const WihTimeInput = ({
     const hasValue = !!value;
     const formattedTime = hasValue
         ? value!.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : t(Labels.placeholders.selectTime);
+        : t(optional ? Labels.labels.optional : Labels.placeholders.selectTime);
 
     let time = value;
     if (!value) {
@@ -77,7 +79,7 @@ export const WihTimeInput = ({
         <>
             <WihView transparent style={styles.wrapper}>
                 {label && (
-                    <WihText style={[styles.label, {color: theme.textSecondary}]}>
+                    <WihText numberOfLines={1} style={[styles.label, {color: theme.textSecondary}]}>
                         {label}
                     </WihText>
                 )}
@@ -100,14 +102,18 @@ export const WihTimeInput = ({
                             color={disabled ? theme.textDisabled : theme.primary}
                         />
                         <WihText
-                            style={{
-                                color: disabled
-                                    ? theme.textDisabled
-                                    : hasValue
-                                        ? theme.text
-                                        : theme.placeholder,
-                                fontWeight: hasValue ? "600" : "400",
-                            }}
+                            numberOfLines={1}
+                            style={[
+                                styles.valueText,
+                                {
+                                    color: disabled
+                                        ? theme.textDisabled
+                                        : hasValue
+                                            ? theme.text
+                                            : theme.placeholder,
+                                    fontWeight: hasValue ? "600" : "400",
+                                }
+                            ]}
                         >
                             {formattedTime}
                         </WihText>
@@ -151,18 +157,23 @@ const styles = StyleSheet.create({
     },
     container: {
         minHeight: 46,
-        paddingHorizontal: 14,
+        paddingHorizontal: 12,
         paddingVertical: 10,
         borderWidth: 1,
         borderRadius: 12,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
+        gap: 6,
     },
     leftContent: {
+        flex: 1,
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
+        gap: 8,
+    },
+    valueText: {
+        flexShrink: 1,
     },
     errorRow: {
         flexDirection: "row",
