@@ -50,7 +50,7 @@ const WihSettingsContext = createContext<WihSettingsContextType>({
     language: "system",
     resolvedLanguage: "en",
     setLanguage: async () => true,
-    pushEnabled: true,
+    pushEnabled: false,
     isPushLoading: false,
     isPushSyncing: false,
     setPushEnabled: async () => ({ok: false, reason: "sync_failed"}),
@@ -68,7 +68,7 @@ export function WihSettingsProvider({children}: PropsWithChildren) {
 
     const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
     const [language, setLanguageState] = useState<LanguagePreference>("system");
-    const [pushEnabled, setPushEnabledState] = useState<boolean>(true);
+    const [pushEnabled, setPushEnabledState] = useState<boolean>(false);
     const [isSettingsLoaded, setIsSettingsLoaded] = useState<boolean>(false);
     const [isPushLoading, setIsPushLoading] = useState<boolean>(false);
     const [isPushSyncing, setIsPushSyncing] = useState<boolean>(false);
@@ -143,7 +143,7 @@ export function WihSettingsProvider({children}: PropsWithChildren) {
                 const serverSettings = await getPushSettings();
                 if (cancelled) return;
 
-                const enabledOnServer = serverSettings ? serverSettings.enabled : true;
+                const enabledOnServer = serverSettings?.enabled ?? false;
                 setPushEnabledState(enabledOnServer);
                 pushEnabledRef.current = enabledOnServer;
                 setIsPushLoading(false);
